@@ -89,3 +89,29 @@ A 学习文件组织、客户端交互和演示步骤。本项目需要自行实
 trading-system 和 Trading-Simulator 继续作为业务组织、TCP 与 UDP 职责的后续参考，本次不把它们作为密码登录实现依据。尚未复制或改写代码；后续采用代码时再核实相应版本的许可并保留声明。
 
 本次验证入口为 `python3 scripts/check_login_contract.py`，检查头文件 C11 语法、常量、文档与黄金字节的一致性；实际执行结果见 [本次检查记录](results/login-contract-review.md)。真实编解码和网络联调仍待实现。
+
+## 2026-11-10：B 最小服务器的实际参考
+
+本轮重新实际阅读下列内容，独立编写实现，没有复制或改写第三方源码，没有运行参考项目。用途为设计参考；没有引入需要分发的第三方代码或许可声明。没有将参考仓库的可访问性视为代码复用许可。
+
+### Beej：select、短发送、消息封装
+
+来源：Brian “Beej Jorgensen” Hall，[在线第 7 章](https://beej.us/guide/bgnet/html/split/slightly-advanced-techniques.html)，访问日期 2026-11-10，在线版未固定源码 SHA。
+
+| 实际阅读位置 | 读到的具体方法 | B 的对应实现 |
+|---|---|---|
+| 7.3 `select()`，`handle_client_data` 和 main 循环 | select 修改 fd 集合；使用最大 fd + 1；EOF 关闭；就绪后仍可能无法读取 | `server.c:run_server` 每轮重建读写集合；`nonblocking` 设置 O_NONBLOCK；`connection_read` 处理 EOF/EAGAIN |
+| 7.4 `Handling Partial send()s`，`sendall` 示例 | send 的正返回值可能小于请求长度，需要保留发送偏移 | `connection_write` 使用环形队列 head/used，短写继续、EAGAIN 返回事件循环；不在 select 回调内等待发完 |
+| 7.6 `Son of Data Encapsulation`，长度头和两种接收策略 | 可先收长度/头，再按剩余长度收负载；另一策略要保存跨帧残片 | `connection_read` 采用第一种策略：16 字节头、检查 4096 上限、累计当前负载；循环提取粘连帧，保留半帧 |
+
+64 KiB 队列、128 连接上限、每轮 IO 预算和 2 秒错误关闭由本项目需求确定，不归因于教程。
+
+### trading-system：认证、连接身份和请求分派
+
+来源：Chugh3012，[固定版本 server.c](https://github.com/Chugh3012/trading-system/blob/1a5fbed03bdd15dc431325e57ac548a055bccc21/server.c)。2026-11-10 用 `git ls-remote` 核对 master 为 `1a5fbed03bdd15dc431325e57ac548a055bccc21`，并读取该版本原始文件。文件 SHA-256：`5fc34728f7902e8356fc087fb63768e17aa2fc7fc040db6fc10dc963e584f989`。
+
+实际核读 `verifyLogin`、`trader_id_sd`、main 的 accept/断线清理及 `switch(buffer[0])`。该源码以连接关联交易者 ID，再分派给 `handle_buy_request`、`handle_sell_request`、`view_order_status` 和 `view_trade_status`。对应本项目 `connection.c:dispatch` 只负责协议顺序/去重/分派，`session.c:session_login` 单独维护认证与在线状态，`connection_destroy` 统一清理身份。
+
+该版本在 accept 路径同步调用 `verifyLogin`，内部直接 read/write，按文本首字符分派；不能直接用于本项目的非阻塞二进制分帧。B 用完整帧校验后才认证，先验证密码再查在线表。商品撮合、文本指令及文件存储没有引入本轮。
+
+验证命令为 `make test-b` 及 ASan/UBSan 构建；基线版本、结果和限制见 [B 测试记录](../tests/results/server-login-2026-11-10.md)。公共编解码替身的结果不能作为 A 真实实现或真实客户端联调的证明。
