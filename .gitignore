@@ -53,3 +53,30 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Project build outputs
+/build/
+/bin/
+
+# Local runtime data and logs (keep data/seed and tests/results tracked)
+/data/runtime/
+/logs/
+/tests/results/local/
+
+# Python demo/test environment
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# macOS and temporary editor/Office files
+.DS_Store
+._*
+~$*
+.~*
+*.swp
+*.swo
