@@ -2,15 +2,15 @@
 
 网络编程课程项目：使用 C11 和 POSIX Socket 实现校园二手交易命令行 Demo。
 
-**当前状态：已建立项目目录和协作资料；服务端、客户端、构建和测试代码尚未实现，目前不能运行交易 Demo。**
+**当前状态：登录协议、公共头文件和成功失败样例已形成 v1 候选版，A 已反馈无异议，并提供样例检查脚本。编解码实现、服务端、客户端和构建入口尚未实现，目前不能运行交易 Demo。**
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
 
 ## 现在开始做什么
 
 1. 两人先阅读 [协作流程](CONTRIBUTING.md) 和 [任务清单](docs/tasks.md)。
-2. A 整理 [协议草案](docs/protocol.md)，提交 `protocol.h`、`net_io.h` 和黄金字节样例；B 核对协议，提供业务模型和服务器接口需求。
-3. B 建立 Makefile 和最小服务器，A 建立最小客户端；第一次联调验证真实客户端登录真实服务器。
+2. B 最后核对 [登录协议](docs/protocol.md)、[公共头文件](include/protocol.h) 和 [成功失败样例](docs/login-examples.md) 的合并请求，合并后两人同步 `main`。
+3. A 从 `feat/protocol` 开始实现公共编解码、帧解析和 `net_io.h`；B 从 `feat/server-login` 开始建立 Makefile、select 服务器和账号会话模块。公共函数优先交接，再由 A 接入最小客户端、B 接入服务器；第一次联调只验证登录。
 
 ## Demo 目标
 
@@ -31,19 +31,20 @@
 
 ```text
 must-campus-market/
-├── include/            # A：protocol.h、net_io.h；B：market.h（待实现）
+├── include/            # protocol.h 候选版；net_io.h、market.h 待实现
 ├── src/
 │   ├── common/         # A：协议编解码、帧解析和公共 IO
 │   ├── server/         # B：网络、会话、业务、存储、事件
 │   └── client/         # A：交互客户端和独立 UDP 监听器
 ├── tests/              # A 主导，B 配合：单元与集成测试
+│   ├── fixtures/       # 登录协议黄金字节样例
 │   └── results/        # 真实测试记录
 ├── scripts/            # A：Demo 编排
 ├── data/
 │   └── seed/           # A 准备、B 校验：模拟账号和初始数据
 └── docs/
     ├── plans/          # 三份原始 Word 项目文档
-    ├── protocol.md     # 待双方确认的协议草案
+    ├── protocol.md     # 登录协议与接口评审记录
     ├── tasks.md        # 分工与验收清单
     └── references.md   # 参考资料和使用记录
 ```
@@ -61,7 +62,13 @@ must-campus-market/
 
 ## 构建和运行
 
-当前没有 Makefile、可执行程序或运行脚本。B 完成构建入口、A 完成客户端后，在这里补充实际验证过的构建、启动、测试和演示命令。
+当前没有 Makefile、客户端或服务器程序。在仓库根目录可检查登录草案的黄金字节、头文件常量和文档样例：
+
+```sh
+python3 scripts/check_login_contract.py
+```
+
+脚本需要 Python 3 和支持 C11 的 `cc`，临时编译产物自动清理。它检查资料一致性，不代表登录或网络联调已经通过。两端实现后，再补充实际验证过的构建、启动和演示命令。
 
 macOS 可用于本地开发；Linux 和局域网广播需要实际测试后记录结果。
 

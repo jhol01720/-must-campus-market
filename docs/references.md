@@ -55,3 +55,37 @@ A 学习文件组织、客户端交互和演示步骤。本项目需要自行实
 | 验证 | 实际测试命令、项目提交版本、结果和日志位置 |
 
 许可证信息以实际采用版本为准；当前不将资料列表视为已采用代码的声明。
+
+## 2026 年 11 月 10 日登录协议的实际参考记录
+
+本次实际核读 Beej 第 7.4、7.5、7.6 节，以及 BaseMax/c-tcp-chat 的 protocol.h、PROTOCOL.md 和 client.c。下面记录它们对应到本项目的具体改动。没有复制第三方源代码，没有运行参考项目，也没有把参考项目测试结果当成本项目结果。
+
+### Beej 网络编码与消息边界
+
+参考章节完整网址：[https://beej.us/guide/bgnet/html/split/slightly-advanced-techniques.html](https://beej.us/guide/bgnet/html/split/slightly-advanced-techniques.html)
+
+版本：2026-11-10 读取在线指南第 7 章，未固定网站源码 SHA。用途：设计参考。
+
+第 7.4 节讨论短发送，第 7.5 节讨论可移植二进制序列化，第 7.6 节讨论长度头、补零字段、残帧与多帧处理。落实到本项目：protocol.md 明确先收头再收负载、保留残片；protocol.h 提供固定偏移和长度；样例同时给字段解释和完整十六进制。非阻塞发送队列与 4096 字节上限来自本项目架构约定；教程的同步发送示例不直接放入 select 事件循环。
+
+### c-tcp-chat 的公共协议组织与代码核对
+
+版本：`573fbdfdf94e557680134f0f922af8f4cf8adee5`，2026-11-10 通过 GitHub API 读取以下文件。用途：设计参考、源码核对。
+
+固定版本的协议头定义：[https://github.com/BaseMax/c-tcp-chat/blob/573fbdfdf94e557680134f0f922af8f4cf8adee5/protocol.h](https://github.com/BaseMax/c-tcp-chat/blob/573fbdfdf94e557680134f0f922af8f4cf8adee5/protocol.h)
+
+固定版本的消息与方向说明：[https://github.com/BaseMax/c-tcp-chat/blob/573fbdfdf94e557680134f0f922af8f4cf8adee5/PROTOCOL.md](https://github.com/BaseMax/c-tcp-chat/blob/573fbdfdf94e557680134f0f922af8f4cf8adee5/PROTOCOL.md)
+
+固定版本的客户端收发代码：[https://github.com/BaseMax/c-tcp-chat/blob/573fbdfdf94e557680134f0f922af8f4cf8adee5/client.c](https://github.com/BaseMax/c-tcp-chat/blob/573fbdfdf94e557680134f0f922af8f4cf8adee5/client.c)
+
+参考其把公共常量放入头文件、按方向写消息说明的组织方式。核对发现：头文件字段相加为 548 字节，而 PROTOCOL.md 写 547；send_message_to_server 只调用一次 send 并检查负值；recv_message_from_server 在一次 recv 返回正数后报告成功。
+
+因此，本项目明确区分主机结构与线上字节，固定偏移并使用黄金字节交叉检查，要求完整帧收发及短写处理。该项目按用户名注册，没有密码认证；本项目的账号密码验证、1004–1007 错误码和请求缓存规则是自己的约定，不归因于该参考。
+
+### 项目自身依据与验证范围
+
+16 字节头、请求编号位于偏移 8、负载长度位于偏移 12、student_id[16]、password[32] 和响应 flags 沿用 [原任务计划书](plans/original-project-plan.docx)。具体认证状态与样例见 [登录协议](protocol.md) 和 [样例说明](login-examples.md)。
+
+trading-system 和 Trading-Simulator 继续作为业务组织、TCP 与 UDP 职责的后续参考，本次不把它们作为密码登录实现依据。尚未复制或改写代码；后续采用代码时再核实相应版本的许可并保留声明。
+
+本次验证入口为 `python3 scripts/check_login_contract.py`，检查头文件 C11 语法、常量、文档与黄金字节的一致性；实际执行结果见 [本次检查记录](results/login-contract-review.md)。真实编解码和网络联调仍待实现。
