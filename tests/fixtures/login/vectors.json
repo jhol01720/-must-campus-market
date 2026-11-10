@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "note": "人工约定的黄金样例，不是真实服务器输出；各场景互相独立。",
+  "demo_account": {
+    "student_id": "demo_seller",
+    "password": "demo123",
+    "user_id": 1
+  },
+  "vectors": [
+    {
+      "id": "login_request",
+      "hex": "4D 43 4D 31 01 01 00 00 00 00 00 2A 00 00 00 30 64 65 6D 6F 5F 73 65 6C 6C 65 72 00 00 00 00 00 64 65 6D 6F 31 32 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 1,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 48,
+        "valid_payload": true,
+        "fields": {
+          "student_id": "demo_seller",
+          "password": "demo123"
+        }
+      }
+    },
+    {
+      "id": "login_success",
+      "hex": "4D 43 4D 31 01 01 00 01 00 00 00 2A 00 00 00 08 00 00 03 E9 00 00 00 01",
+      "expected": {
+        "message_type": 1,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 8,
+        "valid_payload": true,
+        "fields": {
+          "session_id": 1001,
+          "user_id": 1
+        }
+      }
+    },
+    {
+      "id": "login_wrong_password",
+      "hex": "4D 43 4D 31 01 01 00 00 00 00 00 2A 00 00 00 30 64 65 6D 6F 5F 73 65 6C 6C 65 72 00 00 00 00 00 77 72 6F 6E 67 70 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 1,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 48,
+        "valid_payload": true,
+        "fields": {
+          "student_id": "demo_seller",
+          "password": "wrongpw"
+        }
+      }
+    },
+    {
+      "id": "login_invalid_credentials",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 17 03 EC 01 13 69 6E 76 61 6C 69 64 20 63 72 65 64 65 6E 74 69 61 6C 73",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 23,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 1004,
+          "original_type": 1,
+          "message": "invalid credentials"
+        }
+      }
+    },
+    {
+      "id": "login_duplicate",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 13 03 EB 01 0F 64 75 70 6C 69 63 61 74 65 20 6C 6F 67 69 6E",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 19,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 1003,
+          "original_type": 1,
+          "message": "duplicate login"
+        }
+      }
+    },
+    {
+      "id": "login_bad_padding",
+      "hex": "4D 43 4D 31 01 01 00 00 00 00 00 2A 00 00 00 30 64 65 6D 6F 5F 73 65 6C 6C 65 72 00 00 00 00 58 64 65 6D 6F 31 32 33 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 1,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 48,
+        "valid_payload": false,
+        "fields": {
+          "invalid_reason": "student_id 第一个 0 后出现 0x58"
+        }
+      }
+    },
+    {
+      "id": "login_invalid_message",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 19 03 E9 01 15 69 6E 76 61 6C 69 64 20 6C 6F 67 69 6E 20 70 61 79 6C 6F 61 64",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 25,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 1001,
+          "original_type": 1,
+          "message": "invalid login payload"
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "success",
+      "precondition": "全新连接，账号不在线；下一会话编号为 1001",
+      "request": "login_request",
+      "response": "login_success"
+    },
+    {
+      "id": "wrong_password",
+      "precondition": "全新未登录连接，模拟账号密码为 demo123",
+      "request": "login_wrong_password",
+      "response": "login_invalid_credentials"
+    },
+    {
+      "id": "duplicate_login",
+      "precondition": "另一个连接已登录同一账号；本次从新连接发送正确凭证",
+      "request": "login_request",
+      "response": "login_duplicate"
+    },
+    {
+      "id": "invalid_padding",
+      "precondition": "全新未登录连接；student_id 尾部填充被改成非零字节",
+      "request": "login_bad_padding",
+      "response": "login_invalid_message"
+    }
+  ]
+}
