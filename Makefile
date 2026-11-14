@@ -12,8 +12,11 @@ SERVER_OBJ = $(SERVER_SRC:%.c=build/%.o)
 COMMON_SRC ?= $(wildcard src/common/*.c)
 COMMON_OBJ = $(COMMON_SRC:%.c=build/%.o)
 TEST_DIR = src/server/tests
+PROTOCOL_TEST_SRC = src/common/protocol.c tests/test_protocol.c
+PROTOCOL_TEST_HEADERS = include/protocol.h tests/fixtures/login/vectors.h
+SANITIZERS = -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 
-.PHONY: all server server-objects check-common clean test-server test-session test-io test-network test-b integration
+.PHONY: all server server-objects check-common clean test-server test-session test-io test-network test-b integration check-contract test-protocol test-protocol-sanitize test test-sanitize
 all: server
 server: check-common bin/mcm-server
 server-objects: $(SERVER_OBJ)
@@ -56,6 +59,32 @@ test-b: server-objects test-session test-io test-network
 	$(PYTHON) scripts/check_login_contract.py
 integration: server
 	$(PYTHON) $(TEST_DIR)/test_network.py ./bin/mcm-server
+
+check-contract:
+	$(PYTHON) scripts/check_local_contract.py
+
+build/tests/test-protocol: $(PROTOCOL_TEST_SRC) $(PROTOCOL_TEST_HEADERS)
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(PROTOCOL_TEST_SRC) $(LDLIBS) -o $@
+
+test-protocol: check-contract build/tests/test-protocol
+	./build/tests/test-protocol
+
+build/tests/test-protocol-sanitize: $(PROTOCOL_TEST_SRC) $(PROTOCOL_TEST_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(PROTOCOL_TEST_SRC) $(LDLIBS) -o $@
+
+test-protocol-sanitize: check-contract build/tests/test-protocol-sanitize
+	./build/tests/test-protocol-sanitize
+
+build/tests/server-sanitize: $(SERVER_SRC) $(COMMON_SRC) include/protocol.h src/server/connection.h src/server/session.h Makefile | check-common
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(SERVER_SRC) $(COMMON_SRC) $(LDLIBS) -o $@
+
+test: test-protocol test-session test-io integration
+
+test-sanitize: test-protocol-sanitize build/tests/server-sanitize
+	$(PYTHON) $(TEST_DIR)/test_network.py ./build/tests/server-sanitize
 
 clean:
 	rm -rf build bin/mcm-server

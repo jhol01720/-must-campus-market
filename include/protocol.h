@@ -3,7 +3,7 @@
 
 /* v1 candidate, 2026-11-10. See docs/protocol.md and docs/references.md.
  * Structs are host-side values. NEVER send sizeof(struct) bytes.
- * Wire integers are big-endian; implementations are not included yet.
+ * Wire integers are big-endian; codecs are implemented in src/common/protocol.c.
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -108,7 +108,7 @@ typedef enum {
 
 /* All pointers must be non-NULL, inputs and outputs must not overlap.
  * Failure leaves every output unchanged. No function allocates memory.
- * These are declarations only; A implements them in src/common/.
+ * Implementations live in src/common/protocol.c.
  * decode_header reads the first 16 bytes WITHOUT validating field values.
  * A shorter input returns BUFFER_TOO_SMALL.
  * validate_header checks magic/version, nonzero request_id, payload <= 4096
@@ -122,7 +122,7 @@ mcm_codec_result mcm_encode_header(const mcm_header *header,
                                   uint8_t *wire, size_t capacity);
 
 /* Payload-only codecs. Request is 48 bytes, both fields terminated and
- * zero-padded. ID uses [A-Za-z0-9_-], password uses ASCII 0x21..0x7E.
+ * zero-padded and nonempty. ID uses [A-Za-z0-9_-], password uses ASCII 0x21..0x7E.
  * Success is 8 bytes, session_id and user_id are nonzero.
  * Payload decoders reject incorrect wire_size as INVALID_PAYLOAD.
  */
@@ -138,7 +138,8 @@ mcm_codec_result mcm_decode_login_success(const uint8_t *wire, size_t wire_size,
 /* Error is 4 + message_length bytes, text uses ASCII 0x20..0x7E.
  * status_code must be one of mcm_status_code. original_type is the raw
  * offending type, including unknown values. Encode requires the host-only
- * terminator; decode supplies it. Encode sets out_size on success only.
+ * terminator; decode supplies it. out_size is required, must not alias value
+ * or wire, and is written on success only.
  */
 mcm_codec_result mcm_encode_error_response(const mcm_error_response *value,
                                           uint8_t *wire, size_t capacity,

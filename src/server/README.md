@@ -1,8 +1,8 @@
 # B：最小 TCP 服务器与登录
 
-本阶段实现网络层、模拟账号和会话，不包含商品、报价、持久化或 UDP。公共协议仍以 `include/protocol.h` 和 `docs/protocol.md` 为准，未修改 A 的文件。
+本阶段实现网络层、模拟账号和会话，不包含商品、报价、持久化或 UDP。公共协议仍以 `include/protocol.h` 和 `docs/protocol.md` 为准。
 
-当前 A 的 `src/common/` 仍为空，没有公共编解码、帧解析、`net_io.h` 或真实 C 客户端。B 的生产源码已调用公共编解码 API；独立测试使用 `tests/codec_stub.c`，它只实现服务器用到的六个函数，不是 A 的交付，也不能作为公共库使用。正式构建不会自动采用替身。
+当前 `src/common/protocol.c` 已提供并验证全部 9 个公共编解码/校验函数，正式服务器链接该实现。共享帧解析、`net_io.h` 和真实 C 客户端仍待交付。独立测试使用 `tests/codec_stub.c`，它只实现服务器用到的六个函数，不是 A 的交付，也不能作为公共库使用。正式构建不会自动采用替身。
 
 ## 构建与运行
 
@@ -26,9 +26,9 @@ make clean
 make test-b CFLAGS='-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 ```
 
-## A 交付后的接入入口
+## 真实公共编解码接入
 
-需要 A 在 `src/common/` 提供这些真实函数，签名及返回约定保持公共头文件不变：
+已接入的真实实现遵守以下约定：
 
 - `mcm_decode_header`：读取原始字段；不能提前拒绝非法版本、长度、flags，否则服务器无法按优先级生成协议错误。
 - `mcm_validate_header`：校验结构；服务器另外按协议区分关闭型错误和可恢复的 flags 错误。
@@ -43,7 +43,7 @@ make server
 make integration            # 自动启动正式服务器，使用 Python 协议测试驱动
 ```
 
-这些是待 A 到位后使用的入口，当前 `make server` 会明确报缺失依赖。Make 默认选择 `src/common/*.c`；如 A 的文件布局不同，用 `COMMON_SRC='src/common/protocol.c ...'` 明确列出源码。缺符号时链接失败，绝不切换为替身。
+这些入口已使用真实公共编解码通过本地验证。Make 默认选择 `src/common/*.c`；如 A 的文件布局不同，用 `COMMON_SRC='src/common/protocol.c ...'` 明确列出源码。缺符号时链接失败，绝不切换为替身。
 
 `make integration` 通过只代表 A 编解码与 B 服务器联调通过；仍需要 A 的真实 C 客户端完成三账号登录、错误、分片和断线场景才能报告完整的两端联调。本轮尚无 `net_io.h`，未预设其接口；连接缓冲与非阻塞队列由 B 自行维护，A 交付帧解析 API 后再评估复用，不能引入阻塞式 send-all。
 
@@ -78,4 +78,4 @@ seller 与黄金样例一致；两个 buyer 是 B 本阶段的固定测试账号
 
 当前结果见 [本地检查与修复记录](../../tests/results/server-login-review-2026-11-10.md)，初次验收保留在 [初验记录](../../tests/results/server-login-2026-11-10.md)。参考章节及固定源码版本见 [参考记录](../../docs/references.md)。
 
-已在 macOS arm64 测试。Linux、IPv6、跨机器局域网和 A 的真实编解码/客户端尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。
+已在 macOS arm64 验证真实公共编解码链接的服务器，含 ASan/UBSan；见 [第一批验收](../../docs/results/protocol-codec-checks.md)。Linux、IPv6、跨机器局域网和 A 的真实 C 客户端尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。

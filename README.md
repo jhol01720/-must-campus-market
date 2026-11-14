@@ -2,15 +2,15 @@
 
 网络编程课程项目：使用 C11 和 POSIX Socket 实现校园二手交易命令行 Demo。
 
-**当前状态：登录协议、公共头文件和成功失败样例已形成 v1 候选版，A 已反馈无异议，并提供样例检查脚本。编解码实现、服务端、客户端和构建入口尚未实现，目前不能运行交易 Demo。**
+**当前状态（2026-11-14）：公共编解码已修复并接入 B 的 select 登录服务器，隔离验收与项目内回归均通过；协议单测、真实 TCP 测试及 ASan/UBSan 检查通过。公共 IO、真实 C 客户端与交易业务仍待实现。** 详细结果见 [第一批编解码验收](docs/results/protocol-codec-checks.md)。
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
 
 ## 现在开始做什么
 
 1. 两人先阅读 [协作流程](CONTRIBUTING.md) 和 [任务清单](docs/tasks.md)。
-2. B 最后核对 [登录协议](docs/protocol.md)、[公共头文件](include/protocol.h) 和 [成功失败样例](docs/login-examples.md) 的合并请求，合并后两人同步 `main`。
-3. A 从 `feat/protocol` 开始实现公共编解码、帧解析和 `net_io.h`；B 从 `feat/server-login` 开始建立 Makefile、select 服务器和账号会话模块。公共函数优先交接，再由 A 接入最小客户端、B 接入服务器；第一次联调只验证登录。
+2. 执行 `make test` 验证公共编解码与服务器，执行 `make test-sanitize` 检查内存和未定义行为。
+3. A 继续增量帧解析、`net_io.h` 与最小 C 客户端；B 配合真实客户端完成登录联调，再共同定义商品和交易接口。
 
 ## Demo 目标
 
@@ -62,15 +62,20 @@ must-campus-market/
 
 ## 构建和运行
 
-当前没有 Makefile、客户端或服务器程序。在仓库根目录可检查登录草案的黄金字节、头文件常量和文档样例：
+需要 POSIX 平台、C11 编译器、Make 和 Python 3。在仓库根目录执行：
 
 ```sh
-python3 scripts/check_login_contract.py
+make server                 # 构建链接真实公共编解码的服务器
+./bin/mcm-server             # TCP 24020，Ctrl-C 结束；可追加自定义端口
+make test                   # 协议、会话、IO 故障注入和真实服务器 TCP 测试
+make test-sanitize          # 公共编解码和真实服务器的 ASan/UBSan 测试
 ```
 
-脚本需要 Python 3 和支持 C11 的 `cc`，临时编译产物自动清理。它检查资料一致性，不代表登录或网络联调已经通过。两端实现后，再补充实际验证过的构建、启动和演示命令。
+单独运行 `make test-protocol`、`make integration` 或 `make check-contract` 可定位问题。`make test-b` 保留 B 的测试替身回归入口；正式服务器始终链接 `src/common/protocol.c`。内存检查使用单独的二进制，不覆盖正式服务器。
 
-macOS 可用于本地开发；Linux 和局域网广播需要实际测试后记录结果。
+黄金字节唯一来源为 `tests/fixtures/login/vectors.json`，保留既有 schema_version、vectors 数组和 cases。修改样例并同步协议文档后，用 `python3 scripts/gen_vectors.py > tests/fixtures/login/vectors.h` 更新 C 数组；`make check-contract` 会拒绝过期数组。`--json` 仅输出原 schema，不改文件。
+
+当前验证平台为 macOS arm64；测试使用 Python TCP 客户端。真实 C 客户端、Linux 和跨机器局域网仍待验证。
 
 ## 项目文档
 
@@ -82,4 +87,4 @@ Word 文档保留原样。文档中的日期是原计划，不代表已完成；
 
 ## 参考资料
 
-参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前仅整理学习资料，尚未引入这些项目的源代码，也未运行本项目的业务测试。
+参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前实现及验证范围见上述验收记录；商品交易、持久化和 UDP 尚未实现。
