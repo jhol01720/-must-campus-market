@@ -1,0 +1,801 @@
+{
+  "schema_version": 1,
+  "contract": "S2 v1",
+  "status": "design_vectors_not_runtime_results",
+  "limits": {
+    "title_size": 64,
+    "description_size": 256,
+    "price_min_cents": 1,
+    "price_max_cents": 9999999,
+    "page_limit": 10,
+    "max_payload_size": 4096
+  },
+  "record_sizes": {
+    "item": 336,
+    "offer": 24,
+    "trade": 28,
+    "page_prefix": 8
+  },
+  "vectors": [
+    {
+      "id": "post_item_request",
+      "hex": "4D 43 4D 31 01 10 00 00 00 00 00 2A 00 00 01 44 E6 98 BE E7 A4 BA E5 99 A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 E4 B9 9D E6 88 90 E6 96 B0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4E 20",
+      "expected": {
+        "message_type": 16,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 324,
+        "valid_payload": true,
+        "fields": {
+          "title": "显示器",
+          "description": "九成新",
+          "price_cents": 20000
+        }
+      }
+    },
+    {
+      "id": "post_item_success",
+      "hex": "4D 43 4D 31 01 10 00 01 00 00 00 2A 00 00 01 50 00 00 00 01 00 00 00 01 00 00 4E 20 01 00 00 00 E6 98 BE E7 A4 BA E5 99 A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 E4 B9 9D E6 88 90 E6 96 B0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 16,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 336,
+        "valid_payload": true,
+        "fields": {
+          "item_id": 1,
+          "seller_id": 1,
+          "price_cents": 20000,
+          "state": 1,
+          "title": "显示器",
+          "description": "九成新"
+        }
+      }
+    },
+    {
+      "id": "post_item_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 12 07 D6 10 0E 72 65 73 6F 75 72 63 65 20 6C 69 6D 69 74",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 18,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 2006,
+          "original_type": 16,
+          "message": "resource limit"
+        }
+      }
+    },
+    {
+      "id": "list_items_request",
+      "hex": "4D 43 4D 31 01 11 00 00 00 00 00 2A 00 00 00 08 00 00 00 00 00 0A 00 00",
+      "expected": {
+        "message_type": 17,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 8,
+        "valid_payload": true,
+        "fields": {
+          "after_id": 0,
+          "limit": 10,
+          "state_filter": 0
+        }
+      }
+    },
+    {
+      "id": "list_items_success",
+      "hex": "4D 43 4D 31 01 11 00 01 00 00 00 2A 00 00 01 58 00 00 00 00 00 01 00 00 00 00 00 01 00 00 00 01 00 00 4E 20 01 00 00 00 E6 98 BE E7 A4 BA E5 99 A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 E4 B9 9D E6 88 90 E6 96 B0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 17,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 344,
+        "valid_payload": true,
+        "fields": {
+          "next_after_id": 0,
+          "count": 1,
+          "records": [
+            {
+              "item_id": 1,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "显示器",
+              "description": "九成新"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list_items_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 12 03 EA 11 0E 6C 6F 67 69 6E 20 72 65 71 75 69 72 65 64",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 18,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 1002,
+          "original_type": 17,
+          "message": "login required"
+        }
+      }
+    },
+    {
+      "id": "make_offer_request",
+      "hex": "4D 43 4D 31 01 20 00 00 00 00 00 2A 00 00 00 08 00 00 00 01 00 00 46 50",
+      "expected": {
+        "message_type": 32,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 8,
+        "valid_payload": true,
+        "fields": {
+          "item_id": 1,
+          "price_cents": 18000
+        }
+      }
+    },
+    {
+      "id": "make_offer_success",
+      "hex": "4D 43 4D 31 01 20 00 01 00 00 00 2A 00 00 00 18 00 00 00 01 00 00 00 01 00 00 00 02 00 00 46 50 00 00 00 00 01 00 00 00",
+      "expected": {
+        "message_type": 32,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 24,
+        "valid_payload": true,
+        "fields": {
+          "offer_id": 1,
+          "item_id": 1,
+          "buyer_id": 2,
+          "price_cents": 18000,
+          "trade_id": 0,
+          "state": 1
+        }
+      }
+    },
+    {
+      "id": "make_offer_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 0D 07 D4 20 09 66 6F 72 62 69 64 64 65 6E",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 13,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 2004,
+          "original_type": 32,
+          "message": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "accept_offer_request",
+      "hex": "4D 43 4D 31 01 21 00 00 00 00 00 2A 00 00 00 04 00 00 00 01",
+      "expected": {
+        "message_type": 33,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 4,
+        "valid_payload": true,
+        "fields": {
+          "offer_id": 1
+        }
+      }
+    },
+    {
+      "id": "accept_offer_success",
+      "hex": "4D 43 4D 31 01 21 00 01 00 00 00 2A 00 00 00 1C 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 02 00 00 46 50 02 00 00 00",
+      "expected": {
+        "message_type": 33,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 28,
+        "valid_payload": true,
+        "fields": {
+          "trade_id": 1,
+          "item_id": 1,
+          "offer_id": 1,
+          "seller_id": 1,
+          "buyer_id": 2,
+          "price_cents": 18000,
+          "state": 2,
+          "seller_confirmed": 0,
+          "buyer_confirmed": 0
+        }
+      }
+    },
+    {
+      "id": "accept_offer_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 16 07 D3 21 12 69 74 65 6D 20 6E 6F 74 20 61 76 61 69 6C 61 62 6C 65",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 22,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 2003,
+          "original_type": 33,
+          "message": "item not available"
+        }
+      }
+    },
+    {
+      "id": "reject_offer_request",
+      "hex": "4D 43 4D 31 01 22 00 00 00 00 00 2A 00 00 00 04 00 00 00 01",
+      "expected": {
+        "message_type": 34,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 4,
+        "valid_payload": true,
+        "fields": {
+          "offer_id": 1
+        }
+      }
+    },
+    {
+      "id": "reject_offer_success",
+      "hex": "4D 43 4D 31 01 22 00 01 00 00 00 2A 00 00 00 18 00 00 00 01 00 00 00 01 00 00 00 02 00 00 46 50 00 00 00 00 03 00 00 00",
+      "expected": {
+        "message_type": 34,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 24,
+        "valid_payload": true,
+        "fields": {
+          "offer_id": 1,
+          "item_id": 1,
+          "buyer_id": 2,
+          "price_cents": 18000,
+          "trade_id": 0,
+          "state": 3
+        }
+      }
+    },
+    {
+      "id": "reject_offer_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 0D 07 D4 22 09 66 6F 72 62 69 64 64 65 6E",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 13,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 2004,
+          "original_type": 34,
+          "message": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "confirm_trade_request",
+      "hex": "4D 43 4D 31 01 23 00 00 00 00 00 2A 00 00 00 04 00 00 00 01",
+      "expected": {
+        "message_type": 35,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 4,
+        "valid_payload": true,
+        "fields": {
+          "trade_id": 1
+        }
+      }
+    },
+    {
+      "id": "confirm_trade_success",
+      "hex": "4D 43 4D 31 01 23 00 01 00 00 00 2A 00 00 00 1C 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 02 00 00 46 50 03 01 01 00",
+      "expected": {
+        "message_type": 35,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 28,
+        "valid_payload": true,
+        "fields": {
+          "trade_id": 1,
+          "item_id": 1,
+          "offer_id": 1,
+          "seller_id": 1,
+          "buyer_id": 2,
+          "price_cents": 18000,
+          "state": 3,
+          "seller_confirmed": 1,
+          "buyer_confirmed": 1
+        }
+      }
+    },
+    {
+      "id": "confirm_trade_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 0D 07 D1 23 09 6E 6F 74 20 66 6F 75 6E 64",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 13,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 2001,
+          "original_type": 35,
+          "message": "not found"
+        }
+      }
+    },
+    {
+      "id": "list_offers_request",
+      "hex": "4D 43 4D 31 01 24 00 00 00 00 00 2A 00 00 00 0C 00 00 00 01 00 00 00 0A 00 00 00 00",
+      "expected": {
+        "message_type": 36,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 12,
+        "valid_payload": true,
+        "fields": {
+          "item_id": 1,
+          "scope": 0,
+          "state_filter": 0,
+          "limit": 10,
+          "after_id": 0
+        }
+      }
+    },
+    {
+      "id": "list_offers_success",
+      "hex": "4D 43 4D 31 01 24 00 01 00 00 00 2A 00 00 00 20 00 00 00 00 00 01 00 00 00 00 00 01 00 00 00 01 00 00 00 02 00 00 46 50 00 00 00 00 01 00 00 00",
+      "expected": {
+        "message_type": 36,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 32,
+        "valid_payload": true,
+        "fields": {
+          "next_after_id": 0,
+          "count": 1,
+          "records": [
+            {
+              "offer_id": 1,
+              "item_id": 1,
+              "buyer_id": 2,
+              "price_cents": 18000,
+              "trade_id": 0,
+              "state": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list_offers_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 0D 07 D4 24 09 66 6F 72 62 69 64 64 65 6E",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 13,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 2004,
+          "original_type": 36,
+          "message": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "list_trades_request",
+      "hex": "4D 43 4D 31 01 25 00 00 00 00 00 2A 00 00 00 0C 00 00 00 00 00 00 00 0A 00 00 00 00",
+      "expected": {
+        "message_type": 37,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 12,
+        "valid_payload": true,
+        "fields": {
+          "item_id": 0,
+          "role_filter": 0,
+          "state_filter": 0,
+          "limit": 10,
+          "after_id": 0
+        }
+      }
+    },
+    {
+      "id": "list_trades_success",
+      "hex": "4D 43 4D 31 01 25 00 01 00 00 00 2A 00 00 00 24 00 00 00 00 00 01 00 00 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 01 00 00 00 02 00 00 46 50 02 01 00 00",
+      "expected": {
+        "message_type": 37,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 36,
+        "valid_payload": true,
+        "fields": {
+          "next_after_id": 0,
+          "count": 1,
+          "records": [
+            {
+              "trade_id": 1,
+              "item_id": 1,
+              "offer_id": 1,
+              "seller_id": 1,
+              "buyer_id": 2,
+              "price_cents": 18000,
+              "state": 2,
+              "seller_confirmed": 1,
+              "buyer_confirmed": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list_trades_error",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 12 03 EA 25 0E 6C 6F 67 69 6E 20 72 65 71 75 69 72 65 64",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 18,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 1002,
+          "original_type": 37,
+          "message": "login required"
+        }
+      }
+    },
+    {
+      "id": "post_item_zero_price",
+      "hex": "4D 43 4D 31 01 10 00 00 00 00 00 2A 00 00 01 44 E6 98 BE E7 A4 BA E5 99 A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 16,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 324,
+        "valid_payload": false,
+        "fields": {
+          "title": "显示器",
+          "description": "",
+          "price_cents": 0
+        }
+      }
+    },
+    {
+      "id": "post_item_invalid_message",
+      "hex": "4D 43 4D 31 01 7F 00 03 00 00 00 2A 00 00 00 13 03 E9 10 0F 69 6E 76 61 6C 69 64 20 70 61 79 6C 6F 61 64",
+      "expected": {
+        "message_type": 127,
+        "flags": 3,
+        "request_id": 42,
+        "payload_length": 19,
+        "valid_payload": true,
+        "fields": {
+          "status_code": 1001,
+          "original_type": 16,
+          "message": "invalid payload"
+        }
+      }
+    },
+    {
+      "id": "list_items_full_page",
+      "hex": "4D 43 4D 31 01 11 00 01 00 00 00 2A 00 00 0D 28 00 00 00 0A 00 0A 00 00 00 00 00 01 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 02 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 03 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 04 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 05 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 06 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 07 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 08 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 09 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00 00 00 00 0A 00 00 00 01 00 00 4E 20 01 00 00 00 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 54 00 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 00",
+      "expected": {
+        "message_type": 17,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 3368,
+        "valid_payload": true,
+        "fields": {
+          "next_after_id": 10,
+          "count": 10,
+          "records": [
+            {
+              "item_id": 1,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 2,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 3,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 4,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 5,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 6,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 7,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 8,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 9,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            },
+            {
+              "item_id": 10,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+              "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list_items_next_request",
+      "hex": "4D 43 4D 31 01 11 00 00 00 00 00 2A 00 00 00 08 00 00 00 0A 00 0A 00 00",
+      "expected": {
+        "message_type": 17,
+        "flags": 0,
+        "request_id": 42,
+        "payload_length": 8,
+        "valid_payload": true,
+        "fields": {
+          "after_id": 10,
+          "limit": 10,
+          "state_filter": 0
+        }
+      }
+    },
+    {
+      "id": "list_items_last_page",
+      "hex": "4D 43 4D 31 01 11 00 01 00 00 00 2A 00 00 01 58 00 00 00 00 00 01 00 00 00 00 00 0B 00 00 00 01 00 00 4E 20 01 00 00 00 E6 98 BE E7 A4 BA E5 99 A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 E4 B9 9D E6 88 90 E6 96 B0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 17,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 344,
+        "valid_payload": true,
+        "fields": {
+          "next_after_id": 0,
+          "count": 1,
+          "records": [
+            {
+              "item_id": 11,
+              "seller_id": 1,
+              "price_cents": 20000,
+              "state": 1,
+              "title": "显示器",
+              "description": "九成新"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list_items_empty_page",
+      "hex": "4D 43 4D 31 01 11 00 01 00 00 00 2A 00 00 00 08 00 00 00 00 00 00 00 00",
+      "expected": {
+        "message_type": 17,
+        "flags": 1,
+        "request_id": 42,
+        "payload_length": 8,
+        "valid_payload": true,
+        "fields": {
+          "next_after_id": 0,
+          "count": 0,
+          "records": []
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "post_item_success",
+      "request": "post_item_request",
+      "response": "post_item_success",
+      "authenticated_user_id": 1,
+      "precondition": "商品容量有空位，下一个 item_id=1。",
+      "expected_effect": "新增 Item 1，seller_id=1，AVAILABLE。"
+    },
+    {
+      "id": "post_item_failure",
+      "request": "post_item_request",
+      "response": "post_item_error",
+      "authenticated_user_id": 1,
+      "precondition": "商品容量已经达到 1024。",
+      "expected_effect": "不创建商品。"
+    },
+    {
+      "id": "list_items_success",
+      "request": "list_items_request",
+      "response": "list_items_success",
+      "authenticated_user_id": 2,
+      "precondition": "仅有样例 Item 1。",
+      "expected_effect": "返回一条商品，next_after_id=0；无业务变更。"
+    },
+    {
+      "id": "list_items_failure",
+      "request": "list_items_request",
+      "response": "list_items_error",
+      "authenticated_user_id": null,
+      "precondition": "当前连接尚未登录。",
+      "expected_effect": "不返回商品。"
+    },
+    {
+      "id": "make_offer_success",
+      "request": "make_offer_request",
+      "response": "make_offer_success",
+      "authenticated_user_id": 2,
+      "precondition": "Item 1 为 AVAILABLE，卖家为 1，买家 2 没有待处理报价，下一个 offer_id=1。",
+      "expected_effect": "创建 PENDING Offer 1，trade_id=0。"
+    },
+    {
+      "id": "make_offer_failure",
+      "request": "make_offer_request",
+      "response": "make_offer_error",
+      "authenticated_user_id": 1,
+      "precondition": "操作者为用户 1，即 Item 1 的卖家。",
+      "expected_effect": "不创建报价。"
+    },
+    {
+      "id": "accept_offer_success",
+      "request": "accept_offer_request",
+      "response": "accept_offer_success",
+      "authenticated_user_id": 1,
+      "precondition": "Offer 1 为 PENDING，Item 1 为 AVAILABLE，卖家为 1，下一个 trade_id=1。",
+      "expected_effect": "创建 Trade 1，商品预留，Offer 1 接受，其他待处理报价失效。"
+    },
+    {
+      "id": "accept_offer_failure",
+      "request": "accept_offer_request",
+      "response": "accept_offer_error",
+      "authenticated_user_id": 1,
+      "precondition": "Item 1 已因另一个报价被接受而预留；Offer 1 为 INVALIDATED。",
+      "expected_effect": "不创建第二笔交易。"
+    },
+    {
+      "id": "reject_offer_success",
+      "request": "reject_offer_request",
+      "response": "reject_offer_success",
+      "authenticated_user_id": 1,
+      "precondition": "Offer 1 为 PENDING，Item 1 为 AVAILABLE，卖家为 1。",
+      "expected_effect": "仅 Offer 1 转为 REJECTED。"
+    },
+    {
+      "id": "reject_offer_failure",
+      "request": "reject_offer_request",
+      "response": "reject_offer_error",
+      "authenticated_user_id": 3,
+      "precondition": "操作者为用户 3，不是 Item 1 的卖家。",
+      "expected_effect": "报价及商品不变。"
+    },
+    {
+      "id": "confirm_trade_success",
+      "request": "confirm_trade_request",
+      "response": "confirm_trade_success",
+      "authenticated_user_id": 2,
+      "precondition": "Trade 1 为 RESERVED，卖家 1 已确认，买家 2 尚未确认。",
+      "expected_effect": "买家确认，交易和商品转 COMPLETED。"
+    },
+    {
+      "id": "confirm_trade_failure",
+      "request": "confirm_trade_request",
+      "response": "confirm_trade_error",
+      "authenticated_user_id": 2,
+      "precondition": "Trade 1 不存在。",
+      "expected_effect": "不创建或变更交易。"
+    },
+    {
+      "id": "list_offers_success",
+      "request": "list_offers_request",
+      "response": "list_offers_success",
+      "authenticated_user_id": 1,
+      "precondition": "Item 1 的卖家为 1，只有样例 Offer 1。",
+      "expected_effect": "返回收到的一条报价；无业务变更。"
+    },
+    {
+      "id": "list_offers_failure",
+      "request": "list_offers_request",
+      "response": "list_offers_error",
+      "authenticated_user_id": 2,
+      "precondition": "操作者为用户 2，试图查询非本人商品收到的报价。",
+      "expected_effect": "不返回其他买家的报价。"
+    },
+    {
+      "id": "list_trades_success",
+      "request": "list_trades_request",
+      "response": "list_trades_success",
+      "authenticated_user_id": 2,
+      "precondition": "用户 2 仅参与样例 Trade 1，卖家已确认，买家未确认。",
+      "expected_effect": "返回同一交易及确认位；无业务变更。"
+    },
+    {
+      "id": "list_trades_failure",
+      "request": "list_trades_request",
+      "response": "list_trades_error",
+      "authenticated_user_id": null,
+      "precondition": "当前连接尚未登录。",
+      "expected_effect": "不返回交易。"
+    },
+    {
+      "id": "post_item_zero_price",
+      "request": "post_item_zero_price",
+      "response": "post_item_invalid_message",
+      "authenticated_user_id": 1,
+      "precondition": "已登录；请求格式中的金额为 0。",
+      "expected_effect": "返回 1001，不创建商品。"
+    },
+    {
+      "id": "list_items_full_page",
+      "request": "list_items_request",
+      "response": "list_items_full_page",
+      "authenticated_user_id": 2,
+      "precondition": "共有 ID 1～11 的 11 件商品；前 10 件使用最大长度标题与描述。",
+      "expected_effect": "返回 10 条、负载 3368 字节、next_after_id=10。"
+    },
+    {
+      "id": "list_items_last_page",
+      "request": "list_items_next_request",
+      "response": "list_items_last_page",
+      "authenticated_user_id": 2,
+      "precondition": "共有 ID 1～11 的 11 件商品，翻页期间未变更。",
+      "expected_effect": "返回 Item 11、next_after_id=0。"
+    },
+    {
+      "id": "list_items_empty_page",
+      "request": "list_items_request",
+      "response": "list_items_empty_page",
+      "authenticated_user_id": 2,
+      "precondition": "没有任何商品。",
+      "expected_effect": "成功空页，count=0，next_after_id=0。"
+    }
+  ]
+}

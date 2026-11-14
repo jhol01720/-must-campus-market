@@ -8,11 +8,11 @@ STRICT = -std=c11 -Wall -Wextra -Werror -pedantic
 INCLUDES = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server
 SERVER_SRC = src/server/server.c src/server/connection.c src/server/session.c
 SERVER_OBJ = $(SERVER_SRC:%.c=build/%.o)
-# A owns these sources. Never silently link the test substitute into bin/.
+# Shared production codecs. Never link the test substitute into bin/.
 COMMON_SRC ?= $(wildcard src/common/*.c)
 COMMON_OBJ = $(COMMON_SRC:%.c=build/%.o)
 COMMON_HEADERS = $(wildcard include/*.h)
-CLIENT_SRC = src/client/client.c
+CLIENT_SRC = src/client/client.c src/client/market_api.c
 CLIENT_OBJ = $(CLIENT_SRC:%.c=build/%.o)
 FRAME_TEST_SRC = src/common/protocol.c src/common/frame.c tests/test_frame.c
 NET_TEST_SRC = src/common/protocol.c src/common/frame.c tests/test_net_io.c
@@ -29,7 +29,7 @@ client: bin/mcm-client
 server-objects: $(SERVER_OBJ)
 
 check-common:
-	@test -n "$(strip $(COMMON_SRC))" || { echo 'Missing A dependency: src/common/ codec implementation. Use make server-objects or make test-b; no production server built.' >&2; exit 1; }
+	@test -n "$(strip $(COMMON_SRC))" || { echo 'Missing common dependency: src/common/ codec implementation. Use make server-objects or make test-b; no production server built.' >&2; exit 1; }
 
 bin/mcm-server: $(SERVER_OBJ) $(COMMON_OBJ) | check-common
 	@mkdir -p $(@D)
@@ -140,3 +140,32 @@ clean:
 	rm -rf build bin/mcm-server bin/mcm-client
 
 -include $(SERVER_OBJ:.o=.d) $(COMMON_OBJ:.o=.d) $(CLIENT_OBJ:.o=.d)
+
+# Stage 2 starter: real C codecs/API plus an independent Python mock service.
+MARKET_CODEC_SRC = src/common/protocol.c src/common/market_protocol.c tests/test_market_protocol.c
+MARKET_API_TEST_SRC = $(COMMON_SRC) src/client/market_api.c tests/client_market_probe.c
+.PHONY: test-stage2-codec test-stage2-api test-stage2-starter test-stage2-starter-sanitize
+build/tests/test-market-protocol: $(MARKET_CODEC_SRC) $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(MARKET_CODEC_SRC) $(LDLIBS) -o $@
+build/tests/test-market-protocol-sanitize: $(MARKET_CODEC_SRC) $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(MARKET_CODEC_SRC) $(LDLIBS) -o $@
+build/tests/client-market-probe: $(MARKET_API_TEST_SRC) $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(MARKET_API_TEST_SRC) $(LDLIBS) -o $@
+build/tests/client-market-probe-sanitize: $(MARKET_API_TEST_SRC) $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(MARKET_API_TEST_SRC) $(LDLIBS) -o $@
+test-stage2-codec: build/tests/test-market-protocol
+	./build/tests/test-market-protocol
+	$(PYTHON) tests/test_market_vectors.py ./build/tests/test-market-protocol
+test-stage2-api: build/tests/client-market-probe client
+	$(PYTHON) tests/test_client_market.py ./build/tests/client-market-probe ./bin/mcm-client
+test-stage2-starter: test-stage2-codec test-stage2-api
+	$(PYTHON) tests/test_stage2_mock.py
+test-stage2-starter-sanitize: build/tests/test-market-protocol-sanitize build/tests/client-market-probe-sanitize build/tests/client-sanitize
+	./build/tests/test-market-protocol-sanitize
+	$(PYTHON) tests/test_market_vectors.py ./build/tests/test-market-protocol-sanitize
+	$(PYTHON) tests/test_client_market.py ./build/tests/client-market-probe-sanitize ./build/tests/client-sanitize
+	$(PYTHON) tests/test_stage2_mock.py

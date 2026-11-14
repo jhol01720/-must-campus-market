@@ -7,6 +7,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "market.h"
 
 #define MCM_PROTOCOL_MAGIC UINT32_C(0x4D434D31)
 #define MCM_PROTOCOL_VERSION 1u
@@ -52,6 +53,14 @@
 
 typedef enum {
     MCM_MSG_LOGIN = 0x01,
+    MCM_MSG_POST_ITEM = 0x10,
+    MCM_MSG_LIST_ITEMS = 0x11,
+    MCM_MSG_MAKE_OFFER = 0x20,
+    MCM_MSG_ACCEPT_OFFER = 0x21,
+    MCM_MSG_REJECT_OFFER = 0x22,
+    MCM_MSG_CONFIRM_TRADE = 0x23,
+    MCM_MSG_LIST_OFFERS = 0x24,
+    MCM_MSG_LIST_TRADES = 0x25,
     MCM_MSG_ERROR_RESPONSE = 0x7F
 } mcm_message_type;
 
@@ -64,6 +73,12 @@ typedef enum {
     MCM_STATUS_ALREADY_AUTHENTICATED = 1005,
     MCM_STATUS_REQUEST_ID_CONFLICT = 1006,
     MCM_STATUS_STALE_REQUEST_ID = 1007,
+    MCM_STATUS_NOT_FOUND = 2001,
+    MCM_STATUS_INVALID_STATE = 2002,
+    MCM_STATUS_ITEM_NOT_AVAILABLE = 2003,
+    MCM_STATUS_FORBIDDEN = 2004,
+    MCM_STATUS_CONFLICT = 2005,
+    MCM_STATUS_RESOURCE_LIMIT = 2006,
     MCM_STATUS_PAYLOAD_TOO_LARGE = 9001,
     MCM_STATUS_UNSUPPORTED_VERSION = 9002,
     MCM_STATUS_INTERNAL_ERROR = 9999
@@ -146,5 +161,82 @@ mcm_codec_result mcm_encode_error_response(const mcm_error_response *value,
                                           size_t *out_size);
 mcm_codec_result mcm_decode_error_response(const uint8_t *wire, size_t wire_size,
                                           mcm_error_response *out);
+
+/* S2 v1 payloads. Zero-initialize host values before filling fields.
+ * UTF-8 fields are NUL-terminated and zero-padded, with no control characters.
+ * All codecs reject overlaps and leave all outputs unchanged on failure.
+ * Decoders require exact length; page encoders require a disjoint out_size.
+ * Record/page codecs check structural invariants, not server ownership. */
+#define MCM_ITEM_WIRE_SIZE 336u
+#define MCM_OFFER_WIRE_SIZE 24u
+#define MCM_TRADE_WIRE_SIZE 28u
+#define MCM_PAGE_PREFIX_SIZE 8u
+#define MCM_PAGE_LIMIT 10u
+#define MCM_POST_ITEM_REQUEST_SIZE 324u
+#define MCM_LIST_ITEMS_REQUEST_SIZE 8u
+#define MCM_MAKE_OFFER_REQUEST_SIZE 8u
+#define MCM_OFFER_ID_REQUEST_SIZE 4u
+#define MCM_TRADE_ID_REQUEST_SIZE 4u
+#define MCM_LIST_OFFERS_REQUEST_SIZE 12u
+#define MCM_LIST_TRADES_REQUEST_SIZE 12u
+
+typedef struct {
+    char title[MCM_ITEM_TITLE_SIZE];
+    char description[MCM_ITEM_DESCRIPTION_SIZE];
+    uint32_t price_cents;
+} mcm_post_item_request;
+typedef struct {
+    uint32_t after_id;
+    uint16_t limit;
+    uint8_t state_filter;
+} mcm_list_items_request;
+typedef struct { uint32_t item_id, price_cents; } mcm_make_offer_request;
+typedef struct { uint32_t offer_id; } mcm_offer_id_request;
+typedef struct { uint32_t trade_id; } mcm_trade_id_request;
+typedef struct {
+    uint32_t item_id, after_id;
+    uint16_t limit;
+    uint8_t scope, state_filter;
+} mcm_list_offers_request;
+typedef struct {
+    uint32_t item_id, after_id;
+    uint16_t limit;
+    uint8_t role_filter, state_filter;
+} mcm_list_trades_request;
+
+#define MCM_DECLARE_PAGE(name) \
+    typedef struct { uint32_t next_after_id; uint16_t count; \
+        mcm_##name records[MCM_PAGE_LIMIT]; } mcm_##name##_page
+MCM_DECLARE_PAGE(item);
+MCM_DECLARE_PAGE(offer);
+MCM_DECLARE_PAGE(trade);
+#undef MCM_DECLARE_PAGE
+
+#define MCM_DECLARE_CODEC(name) \
+    mcm_codec_result mcm_encode_##name(const mcm_##name *value, \
+        uint8_t *wire, size_t capacity); \
+    mcm_codec_result mcm_decode_##name(const uint8_t *wire, size_t wire_size, \
+        mcm_##name *out)
+MCM_DECLARE_CODEC(post_item_request);
+MCM_DECLARE_CODEC(list_items_request);
+MCM_DECLARE_CODEC(make_offer_request);
+MCM_DECLARE_CODEC(offer_id_request);
+MCM_DECLARE_CODEC(trade_id_request);
+MCM_DECLARE_CODEC(list_offers_request);
+MCM_DECLARE_CODEC(list_trades_request);
+MCM_DECLARE_CODEC(item);
+MCM_DECLARE_CODEC(offer);
+MCM_DECLARE_CODEC(trade);
+#undef MCM_DECLARE_CODEC
+
+#define MCM_DECLARE_PAGE_CODEC(name) \
+    mcm_codec_result mcm_encode_##name##_page(const mcm_##name##_page *value, \
+        uint8_t *wire, size_t capacity, size_t *out_size); \
+    mcm_codec_result mcm_decode_##name##_page(const uint8_t *wire, size_t wire_size, \
+        mcm_##name##_page *out)
+MCM_DECLARE_PAGE_CODEC(item);
+MCM_DECLARE_PAGE_CODEC(offer);
+MCM_DECLARE_PAGE_CODEC(trade);
+#undef MCM_DECLARE_PAGE_CODEC
 
 #endif /* MCM_PROTOCOL_H */
