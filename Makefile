@@ -11,14 +11,21 @@ SERVER_OBJ = $(SERVER_SRC:%.c=build/%.o)
 # A owns these sources. Never silently link the test substitute into bin/.
 COMMON_SRC ?= $(wildcard src/common/*.c)
 COMMON_OBJ = $(COMMON_SRC:%.c=build/%.o)
+COMMON_HEADERS = $(wildcard include/*.h)
+CLIENT_SRC = src/client/client.c
+CLIENT_OBJ = $(CLIENT_SRC:%.c=build/%.o)
+FRAME_TEST_SRC = src/common/protocol.c src/common/frame.c tests/test_frame.c
+NET_TEST_SRC = src/common/protocol.c src/common/frame.c tests/test_net_io.c
 TEST_DIR = src/server/tests
 PROTOCOL_TEST_SRC = src/common/protocol.c tests/test_protocol.c
 PROTOCOL_TEST_HEADERS = include/protocol.h tests/fixtures/login/vectors.h
 SANITIZERS = -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 
 .PHONY: all server server-objects check-common clean test-server test-session test-io test-network test-b integration check-contract test-protocol test-protocol-sanitize test test-sanitize
-all: server
+.PHONY: client test-frame test-net-io test-client test-stage1
+all: server client
 server: check-common bin/mcm-server
+client: bin/mcm-client
 server-objects: $(SERVER_OBJ)
 
 check-common:
@@ -28,26 +35,30 @@ bin/mcm-server: $(SERVER_OBJ) $(COMMON_OBJ) | check-common
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(STRICT) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
+bin/mcm-client: $(CLIENT_OBJ) $(COMMON_OBJ)
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(STRICT) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
 build/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -MMD -MP -c $< -o $@
 
-build/tests/server-stub: $(SERVER_SRC) $(TEST_DIR)/codec_stub.c include/protocol.h src/server/connection.h src/server/session.h
+build/tests/server-stub: $(SERVER_SRC) $(TEST_DIR)/codec_stub.c $(COMMON_HEADERS) src/server/connection.h src/server/session.h
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -DMCM_TEST_CODEC $(LDFLAGS) $(SERVER_SRC) $(TEST_DIR)/codec_stub.c $(LDLIBS) -o $@
 
 test-server: build/tests/server-stub
 
-build/tests/test-session: src/server/session.c $(TEST_DIR)/test_session.c src/server/session.h include/protocol.h
+build/tests/test-session: src/server/session.c $(TEST_DIR)/test_session.c src/server/session.h $(COMMON_HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) src/server/session.c $(TEST_DIR)/test_session.c $(LDLIBS) -o $@
 
-build/tests/connection-fault.o: src/server/connection.c src/server/connection.h src/server/session.h include/protocol.h
+build/tests/connection-fault.o: src/server/connection.c src/server/connection.h src/server/session.h $(COMMON_HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -Dsend=test_send -Drecv=test_recv -c $< -o $@
 
-build/tests/test-io: build/tests/connection-fault.o src/server/session.c $(TEST_DIR)/codec_stub.c $(TEST_DIR)/test_io.c
-	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $^ $(LDLIBS) -o $@
+build/tests/test-io: build/tests/connection-fault.o src/server/session.c $(TEST_DIR)/codec_stub.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
 
 test-session: build/tests/test-session
 	./build/tests/test-session
@@ -77,16 +88,55 @@ build/tests/test-protocol-sanitize: $(PROTOCOL_TEST_SRC) $(PROTOCOL_TEST_HEADERS
 test-protocol-sanitize: check-contract build/tests/test-protocol-sanitize
 	./build/tests/test-protocol-sanitize
 
-build/tests/server-sanitize: $(SERVER_SRC) $(COMMON_SRC) include/protocol.h src/server/connection.h src/server/session.h Makefile | check-common
+build/tests/server-sanitize: $(SERVER_SRC) $(COMMON_SRC) $(COMMON_HEADERS) src/server/connection.h src/server/session.h Makefile | check-common
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(SERVER_SRC) $(COMMON_SRC) $(LDLIBS) -o $@
 
-test: test-protocol test-session test-io integration
+build/tests/test-frame: $(FRAME_TEST_SRC) $(COMMON_HEADERS) tests/fixtures/login/vectors.h
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(FRAME_TEST_SRC) $(LDLIBS) -o $@
 
-test-sanitize: test-protocol-sanitize build/tests/server-sanitize
+test-frame: check-contract build/tests/test-frame
+	./build/tests/test-frame
+
+build/tests/net-io-fault.o: src/common/net_io.c $(COMMON_HEADERS)
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -Dsend=test_send -Drecv=test_recv -Dpoll=test_poll -c $< -o $@
+
+build/tests/test-net-io: build/tests/net-io-fault.o $(NET_TEST_SRC) $(COMMON_HEADERS)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
+
+test-net-io: build/tests/test-net-io
+	./build/tests/test-net-io
+
+test-client: server client
+	$(PYTHON) tests/test_client.py ./bin/mcm-server ./bin/mcm-client
+
+test: test-protocol test-frame test-net-io test-session test-io integration test-client
+test-stage1: test
+
+build/tests/test-frame-sanitize: $(FRAME_TEST_SRC) $(COMMON_HEADERS) tests/fixtures/login/vectors.h Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(FRAME_TEST_SRC) $(LDLIBS) -o $@
+
+build/tests/net-io-fault-sanitize.o: src/common/net_io.c $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) -Dsend=test_send -Drecv=test_recv -Dpoll=test_poll -c $< -o $@
+
+build/tests/test-net-io-sanitize: build/tests/net-io-fault-sanitize.o $(NET_TEST_SRC) $(COMMON_HEADERS) Makefile
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
+
+build/tests/client-sanitize: $(CLIENT_SRC) $(COMMON_SRC) $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(CLIENT_SRC) $(COMMON_SRC) $(LDLIBS) -o $@
+
+test-sanitize: test-protocol-sanitize build/tests/server-sanitize build/tests/client-sanitize build/tests/test-frame-sanitize build/tests/test-net-io-sanitize
+	./build/tests/test-frame-sanitize
+	./build/tests/test-net-io-sanitize
 	$(PYTHON) $(TEST_DIR)/test_network.py ./build/tests/server-sanitize
+	$(PYTHON) tests/test_client.py ./build/tests/server-sanitize ./build/tests/client-sanitize
 
 clean:
-	rm -rf build bin/mcm-server
+	rm -rf build bin/mcm-server bin/mcm-client
 
--include $(SERVER_OBJ:.o=.d) $(COMMON_OBJ:.o=.d)
+-include $(SERVER_OBJ:.o=.d) $(COMMON_OBJ:.o=.d) $(CLIENT_OBJ:.o=.d)

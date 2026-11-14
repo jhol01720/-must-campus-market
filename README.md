@@ -2,15 +2,15 @@
 
 网络编程课程项目：使用 C11 和 POSIX Socket 实现校园二手交易命令行 Demo。
 
-**当前状态（2026-11-14）：公共编解码已修复并接入 B 的 select 登录服务器，隔离验收与项目内回归均通过；协议单测、真实 TCP 测试及 ASan/UBSan 检查通过。公共 IO、真实 C 客户端与交易业务仍待实现。** 详细结果见 [第一批编解码验收](docs/results/protocol-codec-checks.md)。
+**当前状态（2026-11-14）：第一阶段“连接与登录”已完成本地技术验收。公共编解码、帧解析、超时 IO、select 服务器和真实 C 登录客户端均可运行；功能及 ASan/UBSan 检查通过。** 商品、报价、交易、持久化和 UDP 属于后续阶段。运行步骤和实际贡献见 [第一阶段交接](docs/stage1-handoff.md)，测试证据见 [阶段验收](docs/results/stage1-checks.md)。
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
 
 ## 现在开始做什么
 
 1. 两人先阅读 [协作流程](CONTRIBUTING.md) 和 [任务清单](docs/tasks.md)。
-2. 执行 `make test` 验证公共编解码与服务器，执行 `make test-sanitize` 检查内存和未定义行为。
-3. A 继续增量帧解析、`net_io.h` 与最小 C 客户端；B 配合真实客户端完成登录联调，再共同定义商品和交易接口。
+2. 执行 `make test-stage1` 验证第一阶段，执行 `make test-sanitize` 检查内存和未定义行为。
+3. 核对 [需求说明初稿](docs/requirements.md)，确认第二阶段的字段和业务规则，再实现发布商品、商品列表，随后增加报价与交易。
 
 ## Demo 目标
 
@@ -31,20 +31,21 @@
 
 ```text
 must-campus-market/
-├── include/            # protocol.h 候选版；net_io.h、market.h 待实现
+├── include/            # protocol.h、frame.h、net_io.h、market.h（会话模型）
 ├── src/
-│   ├── common/         # A：协议编解码、帧解析和公共 IO
-│   ├── server/         # B：网络、会话、业务、存储、事件
-│   └── client/         # A：交互客户端和独立 UDP 监听器
-├── tests/              # A 主导，B 配合：单元与集成测试
+│   ├── common/         # 协议编解码、帧解析和公共 IO
+│   ├── server/         # 网络、会话、业务、存储、事件
+│   └── client/         # 交互客户端和独立 UDP 监听器
+├── tests/              # 单元与集成测试
 │   ├── fixtures/       # 登录协议黄金字节样例
 │   └── results/        # 真实测试记录
-├── scripts/            # A：Demo 编排
+├── scripts/            # Demo 编排
 ├── data/
-│   └── seed/           # A 准备、B 校验：模拟账号和初始数据
+│   └── seed/           # 模拟账号和初始数据
 └── docs/
     ├── plans/          # 三份原始 Word 项目文档
     ├── protocol.md     # 登录协议与接口评审记录
+    ├── requirements.md # 功能范围、业务规则与验收标准
     ├── tasks.md        # 分工与验收清单
     └── references.md   # 参考资料和使用记录
 ```
@@ -65,20 +66,27 @@ must-campus-market/
 需要 POSIX 平台、C11 编译器、Make 和 Python 3。在仓库根目录执行：
 
 ```sh
-make server                 # 构建链接真实公共编解码的服务器
-./bin/mcm-server             # TCP 24020，Ctrl-C 结束；可追加自定义端口
-make test                   # 协议、会话、IO 故障注入和真实服务器 TCP 测试
-make test-sanitize          # 公共编解码和真实服务器的 ASan/UBSan 测试
+make                        # 构建服务器和 C 客户端
+./bin/mcm-server             # 在一个终端运行；默认 TCP 24020
+# 另开终端：
+./bin/mcm-client 127.0.0.1 24020
+# 输入 login，按提示输入账号密码；status 查看会话，quit 退出
+make test-stage1             # 第一阶段完整回归（等同 make test）
+make test-sanitize           # 编解码、帧、IO、服务器及 C 客户端内存检查
 ```
 
-单独运行 `make test-protocol`、`make integration` 或 `make check-contract` 可定位问题。`make test-b` 保留 B 的测试替身回归入口；正式服务器始终链接 `src/common/protocol.c`。内存检查使用单独的二进制，不覆盖正式服务器。
+单独运行 `make test-protocol`、`make test-frame`、`make test-net-io`、`make test-client`、`make integration` 或 `make check-contract` 可定位问题。`make test-b` 保留 B 的测试替身回归入口；正式服务器始终链接 `src/common/protocol.c`。内存检查使用单独的二进制，不覆盖正式服务器。
 
 黄金字节唯一来源为 `tests/fixtures/login/vectors.json`，保留既有 schema_version、vectors 数组和 cases。修改样例并同步协议文档后，用 `python3 scripts/gen_vectors.py > tests/fixtures/login/vectors.h` 更新 C 数组；`make check-contract` 会拒绝过期数组。`--json` 仅输出原 schema，不改文件。
 
-当前验证平台为 macOS arm64；测试使用 Python TCP 客户端。真实 C 客户端、Linux 和跨机器局域网仍待验证。
+当前验证平台为 macOS arm64。本地测试实际启动三个 C 客户端，Python 负责操作输入、代理分片和断言；另保留独立 Python 协议测试。Linux、跨机器局域网仍待验证。
 
 ## 项目文档
 
+- [需求说明初稿](docs/requirements.md)：做什么、业务约束及验收标准
+- [任务与进度](docs/tasks.md)：阶段计划及完成状态
+- [协议说明](docs/protocol.md)：线上字段、消息与错误码
+- [第一阶段贡献记录](docs/stage1-handoff.md#第一阶段贡献记录)
 - [Demo 分工与协作表](docs/plans/demo-work-plan.docx)
 - [GitHub 参考与使用指南](docs/plans/github-reference-guide.docx)
 - [原始项目任务计划书](docs/plans/original-project-plan.docx)

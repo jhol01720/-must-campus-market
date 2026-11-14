@@ -2,13 +2,11 @@
 #define MCM_SERVER_SESSION_H
 
 #include "protocol.h"
+#include "market.h"
 
 #define SERVER_ACCOUNT_COUNT 3u
 
-typedef struct {
-    uint32_t session_id;
-    uint32_t user_id;
-} server_session;
+typedef mcm_session server_session;
 
 typedef struct {
     uint32_t last_session_id;

@@ -2,7 +2,7 @@
 
 本阶段实现网络层、模拟账号和会话，不包含商品、报价、持久化或 UDP。公共协议仍以 `include/protocol.h` 和 `docs/protocol.md` 为准。
 
-当前 `src/common/protocol.c` 已提供并验证全部 9 个公共编解码/校验函数，正式服务器链接该实现。共享帧解析、`net_io.h` 和真实 C 客户端仍待交付。独立测试使用 `tests/codec_stub.c`，它只实现服务器用到的六个函数，不是 A 的交付，也不能作为公共库使用。正式构建不会自动采用替身。
+当前 `src/common/protocol.c` 已提供并验证全部 9 个公共编解码/校验函数，正式服务器链接该实现。共享帧解析、`net_io.h` 和真实 C 客户端已完成并通过本地联调。独立测试使用 `tests/codec_stub.c`，它只实现服务器用到的六个函数，不是 A 的交付，也不能作为公共库使用。正式构建不会自动采用替身。
 
 ## 构建与运行
 
@@ -45,7 +45,7 @@ make integration            # 自动启动正式服务器，使用 Python 协议
 
 这些入口已使用真实公共编解码通过本地验证。Make 默认选择 `src/common/*.c`；如 A 的文件布局不同，用 `COMMON_SRC='src/common/protocol.c ...'` 明确列出源码。缺符号时链接失败，绝不切换为替身。
 
-`make integration` 通过只代表 A 编解码与 B 服务器联调通过；仍需要 A 的真实 C 客户端完成三账号登录、错误、分片和断线场景才能报告完整的两端联调。本轮尚无 `net_io.h`，未预设其接口；连接缓冲与非阻塞队列由 B 自行维护，A 交付帧解析 API 后再评估复用，不能引入阻塞式 send-all。
+`make integration` 验证服务器协议；`make test-client` 实际驱动三个 C 客户端，覆盖登录、错误、慢速分片和断线场景。公共 `frame.h` / `net_io.h` 用于客户端，服务器保留原接收缓冲与非阻塞队列，避免客户端等待式收发阻塞服务器事件循环。第一阶段结果见 [验收记录](../../docs/results/stage1-checks.md)。
 
 ## 模块与资源规则
 
@@ -78,4 +78,4 @@ seller 与黄金样例一致；两个 buyer 是 B 本阶段的固定测试账号
 
 当前结果见 [本地检查与修复记录](../../tests/results/server-login-review-2026-11-10.md)，初次验收保留在 [初验记录](../../tests/results/server-login-2026-11-10.md)。参考章节及固定源码版本见 [参考记录](../../docs/references.md)。
 
-已在 macOS arm64 验证真实公共编解码链接的服务器，含 ASan/UBSan；见 [第一批验收](../../docs/results/protocol-codec-checks.md)。Linux、IPv6、跨机器局域网和 A 的真实 C 客户端尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。
+已在 macOS arm64 验证真实公共编解码链接的服务器，含 ASan/UBSan；见 [第一批验收](../../docs/results/protocol-codec-checks.md)。真实 C 客户端已在本机验证；Linux、IPv6、跨机器局域网尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。
