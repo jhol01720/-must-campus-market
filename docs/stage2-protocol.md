@@ -1,6 +1,6 @@
 # 第二阶段字段与接口约定
 
-版本：S2 v1，2026-11-14。依据用户确认的范围：暂不增加商品分类，商品包含标题、可空描述和正数标价，支持中文，登录后查询商品，默认每页 10 件。本稿将范围细化为第二阶段的实现约定，覆盖商品、报价与交易；**共享头、业务 codec 与客户端调用入口已实现并通过模拟测试；A 的交互命令和正式 C 服务器业务待实现，第二阶段真实联调尚未完成**。
+版本：S2 v1，2026-11-14；实现进度更新于 2026-11-15，字段与接口约定不变。依据用户确认的范围：暂不增加商品分类，商品包含标题、可空描述和正数标价，支持中文，登录后查询商品，默认每页 10 件。本稿覆盖商品、报价与交易；**共享头、业务 codec、客户端调用入口与正式 C 服务器业务已实现并测试通过；等待 A 的交互命令交付后接入联调，第二阶段整体尚未验收**。实测范围见 [B 服务器检查](results/stage2-server-checks.md)。
 
 第一阶段代码基线为 `c2b82b0`。公共头、登录、错误封装和请求缓存沿用 [公共协议](protocol.md)。本稿与 [需求说明](requirements.md) 配套；[成功与失败样例](stage2-examples.md) 提供预期字节和前置条件。
 
@@ -235,10 +235,10 @@ B 在 A 开工前提供可编译的 `include/client_market.h` 与 `src/client/ma
 
 每行提供 `mcm_encode_<后缀>` 与 `mcm_decode_<后缀>`，成功响应复用记录/页编码器。固定长度函数签名沿用既有 `(const T *value, uint8_t *wire, size_t capacity)` 和 `(const uint8_t *wire, size_t wire_size, T *out)`；页编码器额外接收必填 `size_t *out_size`。返回值为 `mcm_codec_result`。指针不允许为 NULL 或互相重叠；失败不修改任何输出；解码精确长度、不分配内存。页 codec 检查记录有效性、count≤10、排序及游标；与请求 limit/after_id/筛选条件的关系由 B 提供的客户端调用入口额外核对。
 
-接入检查清单（公共编解码和错误扩展已完成，以下正式服务器接入仍由 B 后续完成）：
+接入检查清单（第 1～3 项已实现并测试通过，第 4～5 项等待 A 的交互客户端交付后验收）：
 
 1. 扩展公共消息、状态、尺寸常量及业务 codec；错误 codec 的 `mcm__status_is_known` 必须加入 2001～2006，否则现有解码器会拒绝业务错误。
-2. 服务器 `SERVER_RESPONSE_SIZE` 当前仅 275 字节（16 + 259）。响应临时数组、每条请求缓存的 response、发送队列剩余空间检查必须统一支持 `MCM_MAX_FRAME_SIZE`（4112）；保留非阻塞排队与背压，不能在 select 回调里等待 send_all。
+2. 服务器 `SERVER_RESPONSE_SIZE`、响应临时数组、每条请求缓存的 response 和发送队列剩余空间检查已统一支持 `MCM_MAX_FRAME_SIZE`（4112）；保留非阻塞排队与背压，select 回调不调用等待式 send_all。最大商品页及缓存重放已通过测试。
 3. 分发器按类型选择 codec/handler/成功响应类型；保留登录检查顺序，业务身份取连接会话；新业务复用现有缓存与编号规则。
 4. 客户端新增 `post`（分别提示标题、描述、价格）、`items [after_id] [limit] [state_filter]`；后续新增 `offer <item_id> <price>`、`offers <received|sent> [item_id] [after_id] [limit] [state_filter]`、`accept <offer_id>`、`reject <offer_id>`、`trades [all|seller|buyer] [item_id] [after_id] [limit] [state_filter]`、`confirm <trade_id>`。省略项分别取 0、10 或全状态；`offers` 的 scope 必填，`trades` 默认 all。响应显示 ID、状态、金额及下一页游标；命令实现前不能标记已完成。
 5. 第一阶段 `status` 继续显示连接会话，不用它代替交易查询。用户使用新 request_id 刷新列表；写请求超时或断线时提示结果需要重登查询。

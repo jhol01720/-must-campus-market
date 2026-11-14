@@ -13,7 +13,7 @@ make test-stage1
 sh scripts/test_stage2_client.sh
 ```
 
-业务交互开发使用独立模拟服务，不用仍只支持登录的 `bin/mcm-server`：
+S2-B1-20261115 开工包内的 `bin/mcm-server` 只支持登录，业务交互开发继续使用独立模拟服务。仓库中的 B 正式业务服务器现已实现并通过 [服务器检查](results/stage2-server-checks.md)，公共 API 与开工包一致，待 A 交付后统一接入联调：
 
 ```sh
 # 终端 1：保持运行；Ctrl+C 停止。默认 24022，不占用正式服务器 24020。

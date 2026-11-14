@@ -105,9 +105,14 @@ static int run_server(int listener)
 {
     connection *clients[SERVER_MAX_CONNECTIONS] = {0};
     session_store sessions;
+    market_store *market = calloc(1, sizeof(*market));
     uint64_t retry_at = 0;
     int result = EXIT_SUCCESS;
     size_t i;
+    if (market == NULL) {
+        perror("market store allocation");
+        return EXIT_FAILURE;
+    }
     session_store_init(&sessions);
     while (!stopping) {
         fd_set readable, writable;
@@ -159,7 +164,7 @@ static int run_server(int listener)
             if (!failed && FD_ISSET(conn->fd, &writable))
                 failed = connection_write(conn) < 0;
             if (!failed && FD_ISSET(conn->fd, &readable))
-                failed = connection_read(conn, &sessions, now) < 0;
+                failed = connection_read(conn, &sessions, market, now) < 0;
             if (failed || connection_finished(conn, monotonic_ms())) {
                 connection_destroy(conn, &sessions);
                 clients[i] = NULL;
@@ -172,6 +177,7 @@ static int run_server(int listener)
         if (clients[i] != NULL)
             connection_destroy(clients[i], &sessions);
     }
+    free(market);
     return result;
 }
 

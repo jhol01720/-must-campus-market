@@ -42,15 +42,23 @@ static void enqueue(connection *conn, const uint8_t *bytes, size_t size)
     conn->tx_used += size;
 }
 
-static const char *error_text(uint16_t status)
+static const char *error_text(uint16_t status, uint8_t type)
 {
     switch (status) {
-    case MCM_STATUS_INVALID_MESSAGE: return "invalid login payload";
+    case MCM_STATUS_INVALID_MESSAGE:
+        return type == MCM_MSG_LOGIN ? "invalid login payload" : "invalid message";
+    case MCM_STATUS_UNAUTHORIZED: return "login required";
     case MCM_STATUS_INVALID_CREDENTIALS: return "invalid credentials";
     case MCM_STATUS_DUPLICATE_LOGIN: return "duplicate login";
     case MCM_STATUS_ALREADY_AUTHENTICATED: return "already authenticated";
     case MCM_STATUS_REQUEST_ID_CONFLICT: return "request id conflict";
     case MCM_STATUS_STALE_REQUEST_ID: return "stale request id";
+    case MCM_STATUS_NOT_FOUND: return "not found";
+    case MCM_STATUS_INVALID_STATE: return "invalid state";
+    case MCM_STATUS_ITEM_NOT_AVAILABLE: return "item not available";
+    case MCM_STATUS_FORBIDDEN: return "forbidden";
+    case MCM_STATUS_CONFLICT: return "pending offer exists";
+    case MCM_STATUS_RESOURCE_LIMIT: return "resource limit";
     case MCM_STATUS_PAYLOAD_TOO_LARGE: return "payload too large";
     case MCM_STATUS_UNSUPPORTED_VERSION: return "unsupported version";
     default: return "internal error";
@@ -71,7 +79,7 @@ static int make_response(const connection *conn, uint16_t status,
             return -1;
     } else {
         mcm_error_response error = {0};
-        const char *message = error_text(status);
+        const char *message = error_text(status, conn->header.message_type);
         error.status_code = status;
         error.original_type = conn->header.message_type;
         error.message_length = (uint8_t)strlen(message);
@@ -104,7 +112,8 @@ static int reply_error(connection *conn, uint16_t status, bool drain, uint64_t n
     return 0;
 }
 
-static int dispatch(connection *conn, session_store *store, uint64_t now_ms)
+static int dispatch(connection *conn, session_store *store,
+                    market_store *market, uint64_t now_ms)
 {
     size_t i, response_size;
     uint16_t status = 0;
@@ -123,14 +132,21 @@ static int dispatch(connection *conn, session_store *store, uint64_t now_ms)
     }
     if (conn->header.request_id <= conn->highest_id)
         return reply_error(conn, MCM_STATUS_STALE_REQUEST_ID, false, now_ms);
-    if (conn->header.flags != MCM_FLAGS_REQUEST ||
-        conn->header.message_type != MCM_MSG_LOGIN ||
-        mcm_decode_login_request(conn->rx + MCM_HEADER_SIZE,
-                                conn->header.payload_length, &login) != MCM_CODEC_OK)
+    if (conn->header.flags != MCM_FLAGS_REQUEST)
         status = MCM_STATUS_INVALID_MESSAGE;
+    else if (conn->header.message_type == MCM_MSG_LOGIN) {
+        if (mcm_decode_login_request(conn->rx + MCM_HEADER_SIZE,
+                                    conn->header.payload_length, &login) != MCM_CODEC_OK)
+            status = MCM_STATUS_INVALID_MESSAGE;
+        else
+            status = session_login(store, &conn->session, &login);
+    }
     else
-        status = session_login(store, &conn->session, &login);
-    if (make_response(conn, status, response, &response_size) < 0)
+        status = market_dispatch(market, conn->session.user_id, &conn->header,
+                                  conn->rx + MCM_HEADER_SIZE, response,
+                                  sizeof(response), &response_size);
+    if ((status != 0 || conn->header.message_type == MCM_MSG_LOGIN) &&
+        make_response(conn, status, response, &response_size) < 0)
         return -1; /* Caller releases any newly bound session. */
     enqueue(conn, response, response_size);
     entry = &conn->cache[conn->next_entry];
@@ -144,7 +160,8 @@ static int dispatch(connection *conn, session_store *store, uint64_t now_ms)
     return 0;
 }
 
-int connection_read(connection *conn, session_store *store, uint64_t now_ms)
+int connection_read(connection *conn, session_store *store,
+                    market_store *market, uint64_t now_ms)
 {
     unsigned int calls;
     for (calls = 0; calls < SERVER_IO_BUDGET && connection_can_read(conn); ++calls) {
@@ -189,7 +206,7 @@ int connection_read(connection *conn, session_store *store, uint64_t now_ms)
             if (conn->rx_used < conn->rx_target)
                 continue;
         }
-        if (dispatch(conn, store, now_ms) < 0)
+        if (dispatch(conn, store, market, now_ms) < 0)
             return -1;
         conn->rx_used = 0;
         conn->rx_target = MCM_HEADER_SIZE;

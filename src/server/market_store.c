@@ -1,0 +1,293 @@
+#include "market_store.h"
+
+#include <stdbool.h>
+#include <string.h>
+
+/* IDs are increasing but need not be array indices (including at exhaustion). */
+#define DEFINE_FIND(name, plural, id) \
+    static mcm_##name *find_##name(market_store *s, uint32_t wanted) \
+    { \
+        size_t lo = 0, hi = s->name##_count; \
+        while (lo < hi) { \
+            size_t mid = lo + (hi - lo) / 2; \
+            if (s->plural[mid].id < wanted) lo = mid + 1; \
+            else hi = mid; \
+        } \
+        return lo < s->name##_count && s->plural[lo].id == wanted \
+            ? &s->plural[lo] : NULL; \
+    }
+DEFINE_FIND(item, items, item_id)
+DEFINE_FIND(offer, offers, offer_id)
+DEFINE_FIND(trade, trades, trade_id)
+#undef DEFINE_FIND
+
+static bool linked_trade(const mcm_item *item, const mcm_offer *offer,
+                         const mcm_trade *trade)
+{
+    return item != NULL && offer != NULL && trade != NULL &&
+        trade->item_id == item->item_id && trade->offer_id == offer->offer_id &&
+        offer->item_id == item->item_id && offer->trade_id == trade->trade_id &&
+        offer->state == MCM_OFFER_ACCEPTED &&
+        trade->seller_id == item->seller_id && trade->buyer_id == offer->buyer_id &&
+        trade->price_cents == offer->price_cents && item->state == trade->state;
+}
+
+uint16_t market_dispatch(market_store *s, uint32_t user_id,
+                         const mcm_header *header, const uint8_t *payload,
+                         uint8_t *response, size_t capacity, size_t *size)
+{
+    union {
+        mcm_post_item_request post;
+        mcm_list_items_request items;
+        mcm_make_offer_request make;
+        mcm_offer_id_request offer;
+        mcm_trade_id_request trade;
+        mcm_list_offers_request offers;
+        mcm_list_trades_request trades;
+    } request;
+    union {
+        mcm_item_page items;
+        mcm_offer_page offers;
+        mcm_trade_page trades;
+    } page = {0};
+    mcm_item item = {0}, *item_target = NULL;
+    mcm_offer offer = {0}, *offer_target = NULL;
+    mcm_trade trade = {0}, *trade_target = NULL;
+    bool add_item = false, add_offer = false, add_trade = false;
+    uint8_t frame[MCM_MAX_FRAME_SIZE];
+    size_t payload_size = 0, i;
+    mcm_codec_result result;
+    mcm_header reply;
+
+    if (s == NULL || header == NULL || payload == NULL || response == NULL || size == NULL)
+        return MCM_STATUS_INTERNAL_ERROR;
+    if (mcm_validate_header(header) != MCM_CODEC_OK || header->flags != MCM_FLAGS_REQUEST)
+        return MCM_STATUS_INVALID_MESSAGE;
+    switch (header->message_type) {
+    case MCM_MSG_POST_ITEM:
+        result = mcm_decode_post_item_request(payload, header->payload_length, &request.post); break;
+    case MCM_MSG_LIST_ITEMS:
+        result = mcm_decode_list_items_request(payload, header->payload_length, &request.items); break;
+    case MCM_MSG_MAKE_OFFER:
+        result = mcm_decode_make_offer_request(payload, header->payload_length, &request.make); break;
+    case MCM_MSG_ACCEPT_OFFER:
+    case MCM_MSG_REJECT_OFFER:
+        result = mcm_decode_offer_id_request(payload, header->payload_length, &request.offer); break;
+    case MCM_MSG_CONFIRM_TRADE:
+        result = mcm_decode_trade_id_request(payload, header->payload_length, &request.trade); break;
+    case MCM_MSG_LIST_OFFERS:
+        result = mcm_decode_list_offers_request(payload, header->payload_length, &request.offers); break;
+    case MCM_MSG_LIST_TRADES:
+        result = mcm_decode_list_trades_request(payload, header->payload_length, &request.trades); break;
+    default: return MCM_STATUS_INVALID_MESSAGE;
+    }
+    if (result != MCM_CODEC_OK)
+        return MCM_STATUS_INVALID_MESSAGE;
+    if (user_id == 0)
+        return MCM_STATUS_UNAUTHORIZED;
+
+    /* Prepare local replacements only. Nothing below writes to the store until
+     * the whole response has been encoded and checked against caller capacity. */
+    switch (header->message_type) {
+    case MCM_MSG_POST_ITEM:
+        if (s->item_count >= MCM_MAX_ITEMS || s->last_item_id == UINT32_MAX)
+            return MCM_STATUS_RESOURCE_LIMIT;
+        item.item_id = s->last_item_id + 1;
+        item.seller_id = user_id;
+        item.price_cents = request.post.price_cents;
+        item.state = MCM_ITEM_AVAILABLE;
+        memcpy(item.title, request.post.title, sizeof(item.title));
+        memcpy(item.description, request.post.description, sizeof(item.description));
+        item_target = &s->items[s->item_count];
+        add_item = true;
+        break;
+    case MCM_MSG_LIST_ITEMS:
+        for (i = 0; i < s->item_count; ++i) {
+            const mcm_item *p = &s->items[i];
+            if (p->item_id <= request.items.after_id ||
+                (request.items.state_filter && p->state != request.items.state_filter))
+                continue;
+            if (page.items.count == request.items.limit) {
+                page.items.next_after_id = page.items.records[page.items.count - 1].item_id;
+                break;
+            }
+            page.items.records[page.items.count++] = *p;
+        }
+        break;
+    case MCM_MSG_MAKE_OFFER: {
+        const mcm_item *p = find_item(s, request.make.item_id);
+        if (p == NULL) return MCM_STATUS_NOT_FOUND;
+        if (p->seller_id == user_id) return MCM_STATUS_FORBIDDEN;
+        if (p->state != MCM_ITEM_AVAILABLE) return MCM_STATUS_ITEM_NOT_AVAILABLE;
+        for (i = 0; i < s->offer_count; ++i) {
+            const mcm_offer *o = &s->offers[i];
+            if (o->item_id == p->item_id && o->buyer_id == user_id && o->state == MCM_OFFER_PENDING)
+                return MCM_STATUS_CONFLICT;
+        }
+        if (s->offer_count >= MCM_MAX_OFFERS || s->last_offer_id == UINT32_MAX)
+            return MCM_STATUS_RESOURCE_LIMIT;
+        offer.offer_id = s->last_offer_id + 1;
+        offer.item_id = p->item_id;
+        offer.buyer_id = user_id;
+        offer.price_cents = request.make.price_cents;
+        offer.state = MCM_OFFER_PENDING;
+        offer_target = &s->offers[s->offer_count];
+        add_offer = true;
+        break;
+    }
+    case MCM_MSG_ACCEPT_OFFER:
+    case MCM_MSG_REJECT_OFFER: {
+        mcm_offer *o = find_offer(s, request.offer.offer_id);
+        mcm_item *p;
+        if (o == NULL) return MCM_STATUS_NOT_FOUND;
+        p = find_item(s, o->item_id);
+        if (p == NULL) return MCM_STATUS_INTERNAL_ERROR;
+        if (p->seller_id != user_id) return MCM_STATUS_FORBIDDEN;
+        offer = *o;
+        if (header->message_type == MCM_MSG_REJECT_OFFER) {
+            if (o->state == MCM_OFFER_REJECTED) break;
+            if (o->state != MCM_OFFER_PENDING) return MCM_STATUS_INVALID_STATE;
+            if (p->state != MCM_ITEM_AVAILABLE) return MCM_STATUS_ITEM_NOT_AVAILABLE;
+            offer.state = MCM_OFFER_REJECTED;
+            offer_target = o;
+            break;
+        }
+        if (o->state == MCM_OFFER_ACCEPTED) {
+            mcm_trade *t = find_trade(s, o->trade_id);
+            if (!linked_trade(p, o, t)) return MCM_STATUS_INTERNAL_ERROR;
+            trade = *t;
+            break;
+        }
+        if (p->state != MCM_ITEM_AVAILABLE) return MCM_STATUS_ITEM_NOT_AVAILABLE;
+        if (o->state != MCM_OFFER_PENDING) return MCM_STATUS_INVALID_STATE;
+        if (s->trade_count >= MCM_MAX_TRADES || s->last_trade_id == UINT32_MAX)
+            return MCM_STATUS_RESOURCE_LIMIT;
+        trade.trade_id = s->last_trade_id + 1;
+        trade.item_id = p->item_id;
+        trade.offer_id = o->offer_id;
+        trade.seller_id = p->seller_id;
+        trade.buyer_id = o->buyer_id;
+        trade.price_cents = o->price_cents;
+        trade.state = MCM_TRADE_RESERVED;
+        trade_target = &s->trades[s->trade_count];
+        add_trade = true;
+        item = *p;
+        item.state = MCM_ITEM_RESERVED;
+        item_target = p;
+        offer.state = MCM_OFFER_ACCEPTED;
+        offer.trade_id = trade.trade_id;
+        offer_target = o;
+        break;
+    }
+    case MCM_MSG_CONFIRM_TRADE: {
+        mcm_trade *t = find_trade(s, request.trade.trade_id);
+        mcm_item *p;
+        mcm_offer *o;
+        if (t == NULL) return MCM_STATUS_NOT_FOUND;
+        if (t->seller_id != user_id && t->buyer_id != user_id) return MCM_STATUS_FORBIDDEN;
+        p = find_item(s, t->item_id);
+        o = find_offer(s, t->offer_id);
+        if (!linked_trade(p, o, t)) return MCM_STATUS_INTERNAL_ERROR;
+        trade = *t;
+        if (user_id == t->seller_id) trade.seller_confirmed = 1;
+        else trade.buyer_confirmed = 1;
+        if (trade.seller_confirmed && trade.buyer_confirmed) trade.state = MCM_TRADE_COMPLETED;
+        trade_target = t;
+        item = *p;
+        item.state = trade.state;
+        item_target = p;
+        break;
+    }
+    case MCM_MSG_LIST_OFFERS: {
+        const mcm_list_offers_request *q = &request.offers;
+        if (q->item_id != 0) {
+            const mcm_item *p = find_item(s, q->item_id);
+            if (p == NULL) return MCM_STATUS_NOT_FOUND;
+            if (q->scope == 0 && p->seller_id != user_id) return MCM_STATUS_FORBIDDEN;
+        }
+        for (i = 0; i < s->offer_count; ++i) {
+            const mcm_offer *o = &s->offers[i];
+            const mcm_item *p;
+            if (o->offer_id <= q->after_id || (q->item_id && o->item_id != q->item_id) ||
+                (q->state_filter && o->state != q->state_filter)) continue;
+            p = find_item(s, o->item_id);
+            if (p == NULL) return MCM_STATUS_INTERNAL_ERROR;
+            if ((q->scope == 0 ? p->seller_id : o->buyer_id) != user_id) continue;
+            if (page.offers.count == q->limit) {
+                page.offers.next_after_id = page.offers.records[page.offers.count - 1].offer_id;
+                break;
+            }
+            page.offers.records[page.offers.count++] = *o;
+        }
+        break;
+    }
+    case MCM_MSG_LIST_TRADES: {
+        const mcm_list_trades_request *q = &request.trades;
+        if (q->item_id != 0 && find_item(s, q->item_id) == NULL) return MCM_STATUS_NOT_FOUND;
+        for (i = 0; i < s->trade_count; ++i) {
+            const mcm_trade *t = &s->trades[i];
+            if (t->trade_id <= q->after_id || (q->item_id && t->item_id != q->item_id) ||
+                (q->state_filter && t->state != q->state_filter)) continue;
+            if ((t->seller_id != user_id && t->buyer_id != user_id) ||
+                (q->role_filter == 1 && t->seller_id != user_id) ||
+                (q->role_filter == 2 && t->buyer_id != user_id)) continue;
+            if (!linked_trade(find_item(s, t->item_id), find_offer(s, t->offer_id), t))
+                return MCM_STATUS_INTERNAL_ERROR;
+            if (page.trades.count == q->limit) {
+                page.trades.next_after_id = page.trades.records[page.trades.count - 1].trade_id;
+                break;
+            }
+            page.trades.records[page.trades.count++] = *t;
+        }
+        break;
+    }
+    default: return MCM_STATUS_INVALID_MESSAGE;
+    }
+
+    switch (header->message_type) {
+    case MCM_MSG_POST_ITEM:
+        payload_size = MCM_ITEM_WIRE_SIZE;
+        result = mcm_encode_item(&item, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE); break;
+    case MCM_MSG_MAKE_OFFER:
+    case MCM_MSG_REJECT_OFFER:
+        payload_size = MCM_OFFER_WIRE_SIZE;
+        result = mcm_encode_offer(&offer, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE); break;
+    case MCM_MSG_ACCEPT_OFFER:
+    case MCM_MSG_CONFIRM_TRADE:
+        payload_size = MCM_TRADE_WIRE_SIZE;
+        result = mcm_encode_trade(&trade, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE); break;
+    case MCM_MSG_LIST_ITEMS:
+        result = mcm_encode_item_page(&page.items, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
+    case MCM_MSG_LIST_OFFERS:
+        result = mcm_encode_offer_page(&page.offers, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
+    case MCM_MSG_LIST_TRADES:
+        result = mcm_encode_trade_page(&page.trades, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
+    default: return MCM_STATUS_INVALID_MESSAGE;
+    }
+    if (result != MCM_CODEC_OK || capacity < MCM_HEADER_SIZE + payload_size)
+        return MCM_STATUS_INTERNAL_ERROR;
+    reply = *header;
+    reply.flags = MCM_FLAGS_SUCCESS;
+    reply.payload_length = (uint32_t)payload_size;
+    if (mcm_encode_header(&reply, frame, sizeof(frame)) != MCM_CODEC_OK)
+        return MCM_STATUS_INTERNAL_ERROR;
+
+    /* No fallible operations, allocations or I/O after this commit point. */
+    if (item_target != NULL) *item_target = item;
+    if (offer_target != NULL) *offer_target = offer;
+    if (trade_target != NULL) *trade_target = trade;
+    if (add_item) { ++s->item_count; s->last_item_id = item.item_id; }
+    if (add_offer) { ++s->offer_count; s->last_offer_id = offer.offer_id; }
+    if (add_trade) {
+        ++s->trade_count;
+        s->last_trade_id = trade.trade_id;
+        for (i = 0; i < s->offer_count; ++i) {
+            mcm_offer *o = &s->offers[i];
+            if (o->item_id == item.item_id && o->state == MCM_OFFER_PENDING)
+                o->state = MCM_OFFER_INVALIDATED;
+        }
+    }
+    memcpy(response, frame, MCM_HEADER_SIZE + payload_size);
+    *size = MCM_HEADER_SIZE + payload_size;
+    return 0;
+}

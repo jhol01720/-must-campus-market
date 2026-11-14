@@ -2,9 +2,10 @@
 #define MCM_SERVER_CONNECTION_H
 
 #include "session.h"
+#include "market_store.h"
 #include <stdbool.h>
 
-#define SERVER_RESPONSE_SIZE (MCM_HEADER_SIZE + MCM_ERROR_MAX_PAYLOAD_SIZE)
+#define SERVER_RESPONSE_SIZE MCM_MAX_FRAME_SIZE
 #define SERVER_TX_CAPACITY 65536u
 #define SERVER_IO_BUDGET 64u
 
@@ -37,7 +38,8 @@ connection *connection_create(int fd);
 void connection_destroy(connection *conn, session_store *store);
 bool connection_can_read(const connection *conn);
 /* -1 means close; 0 means keep. Only call on select readiness. */
-int connection_read(connection *conn, session_store *store, uint64_t now_ms);
+int connection_read(connection *conn, session_store *store,
+                    market_store *market, uint64_t now_ms);
 int connection_write(connection *conn);
 bool connection_finished(const connection *conn, uint64_t now_ms);
 

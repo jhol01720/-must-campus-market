@@ -6,7 +6,8 @@ LDFLAGS ?=
 LDLIBS ?=
 STRICT = -std=c11 -Wall -Wextra -Werror -pedantic
 INCLUDES = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server
-SERVER_SRC = src/server/server.c src/server/connection.c src/server/session.c
+SERVER_SRC = src/server/server.c src/server/connection.c src/server/session.c src/server/market_store.c
+SERVER_HEADERS = $(wildcard src/server/*.h)
 SERVER_OBJ = $(SERVER_SRC:%.c=build/%.o)
 # Shared production codecs. Never link the test substitute into bin/.
 COMMON_SRC ?= $(wildcard src/common/*.c)
@@ -43,9 +44,9 @@ build/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -MMD -MP -c $< -o $@
 
-build/tests/server-stub: $(SERVER_SRC) $(TEST_DIR)/codec_stub.c $(COMMON_HEADERS) src/server/connection.h src/server/session.h
+build/tests/server-stub: $(SERVER_SRC) src/common/market_protocol.c $(TEST_DIR)/codec_stub.c $(COMMON_HEADERS) $(SERVER_HEADERS)
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -DMCM_TEST_CODEC $(LDFLAGS) $(SERVER_SRC) $(TEST_DIR)/codec_stub.c $(LDLIBS) -o $@
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -DMCM_TEST_CODEC $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
 
 test-server: build/tests/server-stub
 
@@ -53,11 +54,11 @@ build/tests/test-session: src/server/session.c $(TEST_DIR)/test_session.c src/se
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) src/server/session.c $(TEST_DIR)/test_session.c $(LDLIBS) -o $@
 
-build/tests/connection-fault.o: src/server/connection.c src/server/connection.h src/server/session.h $(COMMON_HEADERS)
+build/tests/connection-fault.o: src/server/connection.c $(SERVER_HEADERS) $(COMMON_HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -Dsend=test_send -Drecv=test_recv -c $< -o $@
 
-build/tests/test-io: build/tests/connection-fault.o src/server/session.c $(TEST_DIR)/codec_stub.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS)
+build/tests/test-io: build/tests/connection-fault.o src/server/session.c src/server/market_store.c src/common/market_protocol.c $(TEST_DIR)/codec_stub.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
 
 test-session: build/tests/test-session
@@ -88,7 +89,7 @@ build/tests/test-protocol-sanitize: $(PROTOCOL_TEST_SRC) $(PROTOCOL_TEST_HEADERS
 test-protocol-sanitize: check-contract build/tests/test-protocol-sanitize
 	./build/tests/test-protocol-sanitize
 
-build/tests/server-sanitize: $(SERVER_SRC) $(COMMON_SRC) $(COMMON_HEADERS) src/server/connection.h src/server/session.h Makefile | check-common
+build/tests/server-sanitize: $(SERVER_SRC) $(COMMON_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile | check-common
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(SERVER_SRC) $(COMMON_SRC) $(LDLIBS) -o $@
 
@@ -169,3 +170,25 @@ test-stage2-starter-sanitize: build/tests/test-market-protocol-sanitize build/te
 	$(PYTHON) tests/test_market_vectors.py ./build/tests/test-market-protocol-sanitize
 	$(PYTHON) tests/test_client_market.py ./build/tests/client-market-probe-sanitize ./build/tests/client-sanitize
 	$(PYTHON) tests/test_stage2_mock.py
+
+# B's production business service. Does not run A's pending interactive CLI.
+MARKET_STORE_TEST_SRC = src/server/market_store.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_market_store.c
+.PHONY: test-stage2-server test-stage2-server-sanitize
+build/tests/test-market-store: $(MARKET_STORE_TEST_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(MARKET_STORE_TEST_SRC) $(LDLIBS) -o $@
+build/tests/test-market-store-sanitize: $(MARKET_STORE_TEST_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(MARKET_STORE_TEST_SRC) $(LDLIBS) -o $@
+test-stage2-server: server test-io build/tests/test-market-store build/tests/client-market-probe
+	./build/tests/test-market-store
+	$(PYTHON) tests/test_stage2_server.py ./bin/mcm-server ./build/tests/client-market-probe
+build/tests/connection-fault-sanitize.o: src/server/connection.c $(SERVER_HEADERS) $(COMMON_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) -Dsend=test_send -Drecv=test_recv -c $< -o $@
+build/tests/test-io-sanitize: build/tests/connection-fault-sanitize.o src/server/session.c src/server/market_store.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
+test-stage2-server-sanitize: build/tests/server-sanitize build/tests/test-market-store-sanitize build/tests/client-market-probe-sanitize build/tests/test-io-sanitize
+	./build/tests/test-io-sanitize
+	./build/tests/test-market-store-sanitize
+	$(PYTHON) tests/test_stage2_server.py ./build/tests/server-sanitize ./build/tests/client-market-probe-sanitize
