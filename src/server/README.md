@@ -89,4 +89,4 @@ seller 与黄金样例一致；两个 buyer 是固定测试账号，当前不读
 
 当前结果见 [本地检查与修复记录](../../tests/results/server-login-review-2026-11-10.md)，初次验收保留在 [初验记录](../../tests/results/server-login-2026-11-10.md)。参考章节及固定源码版本见 [参考记录](../../docs/references.md)。
 
-已在 macOS arm64 验证真实公共编解码链接的服务器，含 ASan/UBSan；见 [第一批验收](../../docs/results/protocol-codec-checks.md)。真实 C 客户端已在本机验证；Linux、IPv6、跨机器局域网尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。
+已在 macOS arm64 验证真实公共编解码链接的服务器，含 ASan/UBSan；见 [第一批验收](../../docs/results/protocol-codec-checks.md)。真实 C 客户端已在本机及 Ubuntu 22.04 / GCC 11.4 x86_64 容器验证，普通和 ASan/UBSan 回归通过，见 [Linux 检查](../../docs/results/linux-io-checks.md)。原生 x86_64 设备、IPv6、跨机器局域网尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。

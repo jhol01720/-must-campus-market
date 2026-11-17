@@ -2,7 +2,7 @@
 
 网络编程课程项目：使用 C11 和 POSIX Socket 实现校园二手交易命令行 Demo。
 
-**当前状态（2026-11-17）：第一、二阶段已完成 macOS 本地技术验收。A 的 8 个交互命令已接入，正式 C 服务器和三个真实 C 客户端完成交易流程，普通及 ASan/UBSan 检查通过。** 服务器支持商品发布与分页、报价与处理、交易查询和双方确认，业务数据保存在内存。持久化和 UDP 属于第三阶段。阶段验收及方案核对见 [第二阶段检查](docs/results/stage2-checks.md)，操作步骤及贡献见 [第二阶段交接](docs/stage2-handoff.md)。第三阶段本次未开展。
+**当前状态（2026-11-17）：第一、二阶段已完成 macOS 本地及 Ubuntu 22.04 容器回归验收。A 的 8 个交互命令已接入，正式 C 服务器和三个真实 C 客户端完成交易流程，普通及 ASan/UBSan 检查通过。** 服务器支持商品发布与分页、报价与处理、交易查询和双方确认，业务数据保存在内存。持久化和 UDP 属于第三阶段。阶段验收及方案核对见 [第二阶段检查](docs/results/stage2-checks.md)，操作步骤及贡献见 [第二阶段交接](docs/stage2-handoff.md)。第三阶段本次未开展。
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
 
@@ -80,13 +80,14 @@ make test-stage2-server-sanitize # 同范围 ASan/UBSan 检查
 make test-stage2-starter     # 开工包 codec/API/mock 兼容回归
 make test-stage2             # 第一、二阶段完整普通回归及真实三客户端联调
 make test-stage2-sanitize    # 对应 ASan/UBSan 完整检查
+make test-io-fortify         # 显式 FORTIFY=2 的公共/服务器故障 I/O 回归
 ```
 
 单独运行 `make test-protocol`、`make test-frame`、`make test-net-io`、`make test-client`、`make integration` 或 `make check-contract` 可定位问题。`make test-b` 保留 B 的测试替身回归入口；正式服务器始终链接 `src/common/protocol.c`。内存检查使用单独的二进制，不覆盖正式服务器。
 
 黄金字节唯一来源为 `tests/fixtures/login/vectors.json`，保留既有 schema_version、vectors 数组和 cases。修改样例并同步协议文档后，用 `python3 scripts/gen_vectors.py > tests/fixtures/login/vectors.h` 更新 C 数组；`make check-contract` 会拒绝过期数组。`--json` 仅输出原 schema，不改文件。
 
-当前验证平台为 macOS arm64。第二阶段同时保留独立 Python 线协议测试、C API 驱动和三个独立 C 交互客户端联调。A 在 Linux 上运行的模拟检查见其原始交付说明；完整 Linux 回归及跨机器局域网仍待验证。
+当前验证平台为 macOS arm64，以及 Docker Desktop 上的 Ubuntu 22.04 / GCC 11.4 x86_64 容器（宿主为 arm64）。两端均通过第一、二阶段完整普通和 ASan/UBSan 回归，包括三个独立 C 交互客户端联调。Linux 故障注入问题已复现并修复，见 [Linux I/O 检查](docs/results/linux-io-checks.md)；原生 x86_64 设备及跨机器局域网仍待验证。
 
 ## 项目文档
 

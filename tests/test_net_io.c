@@ -53,6 +53,8 @@ int main(void) {
     fault_send = fault_recv = fault_poll = 1;
     assert(mcm_send_all(sockets[0], wire, sizeof wire, mcm_now_ms() + 1000, &sent) == MCM_IO_OK);
     assert(sent == sizeof wire && send_calls > 3);
+    /* A passing transfer alone must not hide a bypassed poll fault hook. */
+    assert(fault_poll == 0);
     /* A second frame is queued; first receive must not eat it. */
     fault_send = 0;
     assert(mcm_send_all(sockets[0], wire, sizeof wire, mcm_now_ms() + 1000, &sent) == MCM_IO_OK);
