@@ -171,7 +171,7 @@ test-stage2-starter-sanitize: build/tests/test-market-protocol-sanitize build/te
 	$(PYTHON) tests/test_client_market.py ./build/tests/client-market-probe-sanitize ./build/tests/client-sanitize
 	$(PYTHON) tests/test_stage2_mock.py
 
-# B's production business service. Does not run A's pending interactive CLI.
+# B's production business service. Interactive integration has separate targets.
 MARKET_STORE_TEST_SRC = src/server/market_store.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_market_store.c
 .PHONY: test-stage2-server test-stage2-server-sanitize
 build/tests/test-market-store: $(MARKET_STORE_TEST_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
@@ -192,3 +192,13 @@ test-stage2-server-sanitize: build/tests/server-sanitize build/tests/test-market
 	./build/tests/test-io-sanitize
 	./build/tests/test-market-store-sanitize
 	$(PYTHON) tests/test_stage2_server.py ./build/tests/server-sanitize ./build/tests/client-market-probe-sanitize
+
+.PHONY: test-stage2-integration test-stage2-integration-sanitize test-stage2 test-stage2-sanitize
+test-stage2-integration: server client
+	$(PYTHON) tests/test_stage2_integration.py ./bin/mcm-server ./bin/mcm-client
+test-stage2-integration-sanitize: build/tests/server-sanitize build/tests/client-sanitize
+	$(PYTHON) tests/test_stage2_integration.py ./build/tests/server-sanitize ./build/tests/client-sanitize
+test-stage2: test-stage1 test-stage2-starter test-stage2-server test-stage2-integration
+	$(PYTHON) tests/test_stage2_cli.py ./bin/mcm-client
+test-stage2-sanitize: test-sanitize test-stage2-starter-sanitize test-stage2-server-sanitize test-stage2-integration-sanitize
+	$(PYTHON) tests/test_stage2_cli.py ./build/tests/client-sanitize

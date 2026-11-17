@@ -2,15 +2,15 @@
 
 网络编程课程项目：使用 C11 和 POSIX Socket 实现校园二手交易命令行 Demo。
 
-**当前状态（2026-11-15）：第一阶段已完成；第二阶段 B 的正式 C 服务器业务及公共调用接口已实现并通过功能及 ASan/UBSan 检查，等待 A 的交互客户端交付后接入联调。** 服务器支持商品发布与分页、报价与处理、交易查询和双方确认，业务数据保存在内存。持久化和 UDP 属于第三阶段。服务器测试证据见 [第二阶段 B 检查](docs/results/stage2-server-checks.md)，第一阶段贡献见 [第一阶段交接](docs/stage1-handoff.md)。
+**当前状态（2026-11-17）：第一、二阶段已完成 macOS 本地技术验收。A 的 8 个交互命令已接入，正式 C 服务器和三个真实 C 客户端完成交易流程，普通及 ASan/UBSan 检查通过。** 服务器支持商品发布与分页、报价与处理、交易查询和双方确认，业务数据保存在内存。持久化和 UDP 属于第三阶段。阶段验收及方案核对见 [第二阶段检查](docs/results/stage2-checks.md)，操作步骤及贡献见 [第二阶段交接](docs/stage2-handoff.md)。第三阶段本次未开展。
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
 
 ## 现在开始做什么
 
 1. 两人先阅读 [协作流程](CONTRIBUTING.md) 和 [任务清单](docs/tasks.md)。
-2. 执行 `make test-stage1` 验证第一阶段，执行 `make test-sanitize` 检查内存和未定义行为。
-3. A 继续使用已发出的 `S2-B1-20261115` 开工包，按 [开工说明](docs/stage2-starter.md) 和 [调用指南](docs/stage2-client-api.md) 完成交互源码与交付说明两个文件。B 的正式服务器已就绪，公共接口保持 S2 v1；A 交付后再合并并完成三个交互客户端的真实联调。
+2. 执行 `make test-stage2` 和 `make test-stage2-sanitize` 验证第一、二阶段及内存和未定义行为。
+3. 按 [第二阶段交接](docs/stage2-handoff.md) 操作正式服务器及三个客户端。A 的一次交付已接入，公共接口保持 S2 v1；开工包和两份 Word 保留为交接时的快照。
 
 ## Demo 目标
 
@@ -72,19 +72,21 @@ make                        # 构建服务器和 C 客户端
 ./bin/mcm-server             # 在一个终端运行；默认 TCP 24020
 # 另开终端：
 ./bin/mcm-client 127.0.0.1 24020
-# 输入 login，按提示输入账号密码；status 查看会话，quit 退出
+# 输入 login 登录；help 查看商品/报价/交易命令；quit 退出
 make test-stage1             # 第一阶段完整回归（等同 make test）
 make test-sanitize           # 编解码、帧、IO、服务器及 C 客户端内存检查
 make test-stage2-server      # B 正式服务器：业务单元、故障 IO、TCP 和 C API 驱动
 make test-stage2-server-sanitize # 同范围 ASan/UBSan 检查
 make test-stage2-starter     # 开工包 codec/API/mock 兼容回归
+make test-stage2             # 第一、二阶段完整普通回归及真实三客户端联调
+make test-stage2-sanitize    # 对应 ASan/UBSan 完整检查
 ```
 
 单独运行 `make test-protocol`、`make test-frame`、`make test-net-io`、`make test-client`、`make integration` 或 `make check-contract` 可定位问题。`make test-b` 保留 B 的测试替身回归入口；正式服务器始终链接 `src/common/protocol.c`。内存检查使用单独的二进制，不覆盖正式服务器。
 
 黄金字节唯一来源为 `tests/fixtures/login/vectors.json`，保留既有 schema_version、vectors 数组和 cases。修改样例并同步协议文档后，用 `python3 scripts/gen_vectors.py > tests/fixtures/login/vectors.h` 更新 C 数组；`make check-contract` 会拒绝过期数组。`--json` 仅输出原 schema，不改文件。
 
-当前验证平台为 macOS arm64。第一阶段测试实际启动三个 C 交互客户端；第二阶段使用独立 Python 线协议测试及 B 的 C API 驱动（一个进程内建立三个 C 连接）。第二阶段 A 的交互命令尚未接入，不将 API 驱动测试算作三个交互客户端联调。Linux、跨机器局域网仍待验证。
+当前验证平台为 macOS arm64。第二阶段同时保留独立 Python 线协议测试、C API 驱动和三个独立 C 交互客户端联调。A 在 Linux 上运行的模拟检查见其原始交付说明；完整 Linux 回归及跨机器局域网仍待验证。
 
 ## 项目文档
 
@@ -93,6 +95,8 @@ make test-stage2-starter     # 开工包 codec/API/mock 兼容回归
 - [第二阶段设计样例](docs/stage2-examples.md)：成功/失败场景和预期字节
 - [第二阶段分工表 一次交付版](docs/handoffs/第二阶段分工表_一次交付版.docx)：A 负责两个文件，B 提供依赖并接入收尾
 - [A 同学第二阶段执行指南](docs/handoffs/A同学第二阶段执行指南.docx)：8 步交互开发、运行检查与一次交付流程
+- [第二阶段交接与贡献](docs/stage2-handoff.md)：真实客户端运行步骤和两人贡献
+- [第二阶段验收与方案核对](docs/results/stage2-checks.md)：结果、差异和验证边界
 - [任务与进度](docs/tasks.md)：阶段计划及完成状态
 - [协议说明](docs/protocol.md)：线上字段、消息与错误码
 - [第一阶段贡献记录](docs/stage1-handoff.md#第一阶段贡献记录)
@@ -104,4 +108,4 @@ docs/plans 中的原始 Word 保留作历史计划，开工包只附本次分工
 
 ## 参考资料
 
-参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前实现及验证范围见验收记录；第二阶段公共依赖和正式商品交易服务器已完成，A 的业务交互交付及阶段联调待完成，持久化和 UDP 属于第三阶段。
+参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前实现及验证范围见验收记录；第二阶段公共依赖、正式服务器、交互客户端及本地阶段联调已完成，持久化和 UDP 属于第三阶段，本次未开展。

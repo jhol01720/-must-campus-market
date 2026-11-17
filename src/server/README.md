@@ -1,6 +1,6 @@
 # B：TCP 服务器、登录与交易业务
 
-已实现网络层、模拟账号、会话及第二阶段全部 8 个业务接口。公共协议以 `include/protocol.h`、`docs/protocol.md` 和 `docs/stage2-protocol.md` 为准。商品、报价和交易使用进程共享的内存存储，断线保留、重启清空；持久化和 UDP 属于第三阶段。A 的第二阶段交互客户端等待交付后再接入联调。
+已实现网络层、模拟账号、会话及第二阶段全部 8 个业务接口。公共协议以 `include/protocol.h`、`docs/protocol.md` 和 `docs/stage2-protocol.md` 为准。商品、报价和交易使用进程共享的内存存储，断线保留、重启清空；持久化和 UDP 属于第三阶段。A 的第二阶段交互客户端已接入并通过真实联调，见 [阶段验收](../../docs/results/stage2-checks.md)。
 
 当前 `src/common/protocol.c` 已提供并验证全部 9 个公共编解码/校验函数，正式服务器链接该实现。共享帧解析、`net_io.h` 和真实 C 客户端已完成并通过本地联调。独立测试使用 `tests/codec_stub.c`，它只实现服务器用到的六个函数，不是 A 的交付，也不能作为公共库使用。正式构建不会自动采用替身。
 
@@ -85,7 +85,7 @@ seller 与黄金样例一致；两个 buyer 是固定测试账号，当前不读
 
 ## 验证范围与限制
 
-第二阶段正式服务器结果见 [B 服务器检查](../../docs/results/stage2-server-checks.md)：业务容量和原子性单元、故障 IO、14 项独立 TCP 测试以及 C API 驱动均通过，含 ASan/UBSan。第一阶段与开工包回归也通过。C API 驱动在一个进程中连接三个身份，不等同于 A 的三个交互客户端联调；后者等待 A 交付。
+第二阶段正式服务器结果见 [B 服务器检查](../../docs/results/stage2-server-checks.md)：业务容量和原子性单元、故障 IO、14 项独立 TCP 测试以及 C API 驱动均通过，含 ASan/UBSan。第一阶段与开工包回归也通过。C API 驱动在一个进程中连接三个身份，不等同于 A 的三个交互客户端联调；后者已由 `make test-stage2-integration` 单独完成，证据见阶段验收。
 
 当前结果见 [本地检查与修复记录](../../tests/results/server-login-review-2026-11-10.md)，初次验收保留在 [初验记录](../../tests/results/server-login-2026-11-10.md)。参考章节及固定源码版本见 [参考记录](../../docs/references.md)。
 

@@ -6,7 +6,7 @@ A 只改两个文件：
 - src/client/client.c：8 个命令、输入与结果展示。
 - docs/handoffs/stage2-a-delivery.md：完成后新增，记录用法、检查结果和问题。
 
-B 的公共接口、编解码、模拟服务和测试脚本已包含并验证。开工包内的交互客户端仍只有登录等第一阶段命令，需由 A 补齐；包内正式 C 服务器只支持登录。仓库中的 B 业务服务器现已完成并通过 [服务器检查](results/stage2-server-checks.md)，公共接口保持兼容；A 继续使用已发出的包，交付后由 B 接入联调。
+B 的公共接口、编解码、模拟服务和测试脚本已包含并验证。开工包内的交互客户端仍只有登录等第一阶段命令，需由 A 补齐；包内正式 C 服务器只支持登录。仓库中的 B 业务服务器现已完成并通过 [服务器检查](results/stage2-server-checks.md)，公共接口保持兼容；本文描述原开工快照；当前仓库已接入 A 的交付并完成 [第二阶段验收](results/stage2-checks.md)，运行当前代码请见 [阶段交接](stage2-handoff.md)。
 
 准备环境：C11 编译器、Make、Python 3、POSIX 终端。macOS 可使用现有开发工具；Windows 使用 WSL 内的 Linux 终端。已实测 macOS arm64；Linux/WSL 尚未实测。Python 工具仅使用标准库，不需要 pip 安装。
 

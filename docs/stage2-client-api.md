@@ -1,6 +1,6 @@
 # 第二阶段客户端调用指南
 
-开工包版本：`S2-B1-20261115`。B 已提供共享头、业务编解码、C 调用入口和模拟服务。A 只维护 `src/client/client.c` 与 `docs/handoffs/stage2-a-delivery.md`。当前 `client.c` 保留第一阶段登录交互，8 个业务命令由 A 增加。
+开工包版本：`S2-B1-20261115`。B 已提供共享头、业务编解码、C 调用入口和模拟服务。A 只维护 `src/client/client.c` 与 `docs/handoffs/stage2-a-delivery.md`。该开工快照中的 `client.c` 仅有第一阶段交互；当前仓库已接入 A 的 8 个业务命令并完成 [阶段验收](results/stage2-checks.md)。
 
 ## 1. 开始运行
 
@@ -13,7 +13,7 @@ make test-stage1
 sh scripts/test_stage2_client.sh
 ```
 
-S2-B1-20261115 开工包内的 `bin/mcm-server` 只支持登录，业务交互开发继续使用独立模拟服务。仓库中的 B 正式业务服务器现已实现并通过 [服务器检查](results/stage2-server-checks.md)，公共 API 与开工包一致，待 A 交付后统一接入联调：
+S2-B1-20261115 开工包内的 `bin/mcm-server` 只支持登录，业务交互开发继续使用独立模拟服务。仓库中的 B 正式业务服务器现已实现并通过 [服务器检查](results/stage2-server-checks.md)，公共 API 与开工包一致，当前仓库已接入并完成真实客户端联调：
 
 ```sh
 # 终端 1：保持运行；Ctrl+C 停止。默认 24022，不占用正式服务器 24020。
@@ -82,7 +82,7 @@ mcm_client_result rc = mcm_client_list_items(&market, &query, &result);
 | `MCM_CLIENT_PROTOCOL_ERROR` | 显示协议错误，结束循环并关闭连接。 |
 | `MCM_CLIENT_CLOSED` / `MCM_CLIENT_ID_EXHAUSTED` | 提示连接不可用/编号耗尽，结束循环并关闭连接。 |
 
-`mcm_client_message(rc)` 提供英文说明。输出对象只在成功时改变。一次绝对截止时间覆盖全部发送与接收；不会自动重试、重连或重放写请求。接口会核验响应编号/类型/长度、业务错误、记录结构、分页与请求筛选的关系；不能据此假设真实服务器业务已验收。
+`mcm_client_message(rc)` 提供英文说明。输出对象只在成功时改变。一次绝对截止时间覆盖全部发送与接收；不会自动重试、重连或重放写请求。接口会核验响应编号/类型/长度、业务错误、记录结构、分页与请求筛选的关系；真实服务器及交互客户端结果另见阶段验收记录。
 
 `last_request_id` 是本次实际发送的编号（没有发送为 0）；失败输出不要作为旧数据展示。有效业务错误会保留会话；1006、9001、9002 令 `usable=0`。不要在致命错误后继续使用这个连接。
 
@@ -129,3 +129,5 @@ sh scripts/test_stage2_client.sh --sanitize --require-cli
 `--require-cli` 直接驱动编译出的 `client.c`，测试 8 命令、中文/空描述/金额、分页、报价与失效、越权、重登和双方确认。只有登录功能时明确以退出码 2 报告 `PENDING A CLI`，不会假装通过。完整异常界面和终端密码隐藏也按 Word 自查清单手动检查；测试框架问题交 B 处理，不增加 A 的维护文件。
 
 交付时只交 `src/client/client.c` 与新增的 `docs/handoffs/stage2-a-delivery.md`，记录开工包版本 `S2-B1-20261115`、检查命令/退出码、通过/失败/未运行项和问题复现方法。可以不使用 Git；若使用无 `.git` 的 ZIP，不要运行 `git switch`，先按此快照工作，交付时附包版本即可。不要回退到第一阶段提交。
+
+当前 CLI 允许省略 `trades` 的角色词直接输入商品编号，等价于 `trades all ...`；线上仍发送 role_filter=0。所有列表的下一页提示沿用本次角色/范围、商品、limit 和状态筛选。
