@@ -1,0 +1,4 @@
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer  src/client/udp_listener.c src/common/udp_event.c src/common/market_protocol.c  -o build/tests/udp-listener-sanitize
+python3 tests/test_udp_listener.py ./build/tests/udp-listener-sanitize
+FAIL A listener: (['--port', ''], CompletedProcess(args=['/Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market/build/tests/udp-listener-sanitize', '--port', ''], returncode=2, stdout='', stderr='UNIMPLEMENTED udp listener; complete TODO A1..A5 (wire=100 bytes)\n'))
+make: *** [test-stage3-listener-sanitize] Error 1

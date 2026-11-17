@@ -110,3 +110,7 @@ docs/plans 中的原始 Word 保留作历史计划，开工包只附本次分工
 ## 参考资料
 
 参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前实现及验证范围见验收记录；第二阶段公共依赖、正式服务器、交互客户端及本地阶段联调已完成，持久化和 UDP 属于第三阶段，本次未开展。
+
+## 第三阶段开工包
+
+S3-B1-20261118 的入口见 [开工说明](docs/stage3-starter.md)，UDP 和快照约定见 [接口合同](docs/stage3-interfaces.md)。`make udp-listener` 构建 A 的骨架；`make test-stage3-deps` 自检 B 的依赖，`make test-stage3-listener` 是待 A 实现后运行的完整功能检查（当前骨架必须失败）。

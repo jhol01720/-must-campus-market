@@ -140,7 +140,7 @@ test-sanitize: test-protocol-sanitize build/tests/server-sanitize build/tests/cl
 	$(PYTHON) tests/test_client.py ./build/tests/server-sanitize ./build/tests/client-sanitize
 
 clean:
-	rm -rf build bin/mcm-server bin/mcm-client
+	rm -rf build bin/mcm-server bin/mcm-client bin/mcm-udp-listener
 
 -include $(SERVER_OBJ:.o=.d) $(COMMON_OBJ:.o=.d) $(CLIENT_OBJ:.o=.d)
 
@@ -223,3 +223,32 @@ test-io-fortify: build/tests/test-net-io-fortify build/tests/test-io-fortify
 	./build/tests/test-net-io-fortify
 	./build/tests/test-io-fortify
 test-stage2: test-io-fortify
+
+# Stage 3 starter dependencies and A's separate acceptance gate.
+UDP_SRC = src/common/udp_event.c src/common/market_protocol.c
+UDP_HEADERS = include/udp_event.h include/protocol.h include/market.h
+.PHONY: udp-listener udp-listener-sanitize test-stage3-deps test-stage3-deps-sanitize test-stage3-listener test-stage3-listener-sanitize
+bin/mcm-udp-listener: src/client/udp_listener.c $(UDP_SRC) $(UDP_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+udp-listener: bin/mcm-udp-listener
+build/tests/udp-listener-sanitize: src/client/udp_listener.c $(UDP_SRC) $(UDP_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+udp-listener-sanitize: build/tests/udp-listener-sanitize
+build/tests/test-udp-event: tests/test_udp_event.c $(UDP_SRC) $(UDP_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+build/tests/test-udp-event-sanitize: tests/test_udp_event.c $(UDP_SRC) $(UDP_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+test-stage3-deps: udp-listener build/tests/test-udp-event
+	./build/tests/test-udp-event
+	$(PYTHON) tests/test_stage3_tools.py ./build/tests/test-udp-event
+test-stage3-deps-sanitize: udp-listener-sanitize build/tests/test-udp-event-sanitize
+	./build/tests/test-udp-event-sanitize
+	$(PYTHON) tests/test_stage3_tools.py ./build/tests/test-udp-event-sanitize
+test-stage3-listener: udp-listener
+	$(PYTHON) tests/test_udp_listener.py ./bin/mcm-udp-listener
+test-stage3-listener-sanitize: udp-listener-sanitize
+	$(PYTHON) tests/test_udp_listener.py ./build/tests/udp-listener-sanitize
