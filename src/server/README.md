@@ -1,6 +1,6 @@
 # B：TCP 服务器、登录与交易业务
 
-已实现网络层、模拟账号、会话及第二阶段全部 8 个业务接口。公共协议以 `include/protocol.h`、`docs/protocol.md` 和 `docs/stage2-protocol.md` 为准。商品、报价和交易使用进程共享的内存存储，断线保留、重启清空；持久化和 UDP 属于第三阶段。A 的第二阶段交互客户端已接入并通过真实联调，见 [阶段验收](../../docs/results/stage2-checks.md)。
+已实现网络层、模拟账号、会话及第二阶段全部 8 个业务接口。公共协议以 `include/protocol.h`、`docs/protocol.md` 和 `docs/stage2-protocol.md` 为准。商品、报价和交易使用进程共享存储，每次实际写操作保存 MCMS v1 完整快照，可跨重启恢复；正式 UDP 发送遵守 MCU3 v1。A 的第二阶段交互客户端已接入并通过真实联调，见 [阶段验收](../../docs/results/stage2-checks.md)。
 
 当前 `src/common/protocol.c` 已提供并验证全部 9 个公共编解码/校验函数，正式服务器链接该实现。共享帧解析、`net_io.h` 和真实 C 客户端已完成并通过本地联调。独立测试使用 `tests/codec_stub.c`，它只实现服务器用到的六个函数，不是 A 的交付，也不能作为公共库使用。正式构建不会自动采用替身。
 
@@ -90,3 +90,18 @@ seller 与黄金样例一致；两个 buyer 是固定测试账号，当前不读
 当前结果见 [本地检查与修复记录](../../tests/results/server-login-review-2026-11-10.md)，初次验收保留在 [初验记录](../../tests/results/server-login-2026-11-10.md)。参考章节及固定源码版本见 [参考记录](../../docs/references.md)。
 
 已在 macOS arm64 验证真实公共编解码链接的服务器，含 ASan/UBSan；见 [第一批验收](../../docs/results/protocol-codec-checks.md)。真实 C 客户端已在本机及 Ubuntu 22.04 / GCC 11.4 x86_64 容器验证，普通和 ASan/UBSan 回归通过，见 [Linux 检查](../../docs/results/linux-io-checks.md)。原生 x86_64 设备、IPv6、跨机器局域网尚未验证。没有普通连接空闲超时、认证限速或心跳；持续闲置连接会占用名额，已登录但网络黑洞的连接需等待 TCP 报错或进程退出才清理。模拟密码通过明文 TCP 传输，只面向课程 Demo。2 秒关闭期限适用于协议要求关闭的错误及完整帧边界 EOF 后的剩余响应，不是所有慢连接的超时。
+
+## 第三阶段 B 实现
+
+运行参数、恢复步骤及普通/sanitizer 命令见 [根目录运行说明](../../README.md#第三阶段-b-端运行与恢复)，实测范围见 [B 端记录](../../docs/results/stage3-b-checks.md)。
+
+- `snapshot.c/h`：48 字节头、S2 记录编解码、全文件 CRC、容量和排序、账号与完整业务关系校验；候选加载成功才发布。新文件 0600、缺失父目录 0700，仅 ENOENT 初始化空库。
+- `market_store.c`：纯业务变更与事件编号分配；无变化的拒绝/接受/确认重试不变更状态。达到编号上限返回 2006。
+- `market_runtime.c/h`：对纯业务层提供候选副本，预编码响应和事件，调用快照保存后一次提交；运行配置和 UDP socket 不序列化。所有分配在 rename 前完成。`market_dispatch` 仅用于候选或内存单元，正式连接调用 `market_execute`。
+- `connection.c`：保持分发前的最大响应空间检查和固定请求缓存；成功提交后仅拷贝、排队和通知，无新增响应分配。保存失败文本固定为 `snapshot save failed`。
+- `server.c`：参数检查、先恢复再监听、创建非阻塞 UDP socket、进程退出清理；会话与连接每次新建。
+
+测试宏 `MCM_TEST_PERSISTENCE` 才提供一次性 open/write/flush/close/rename 故障和 UDP 发送失败。测试二进制可通过 `MCM_TEST_SNAPSHOT_FAULT` / `MCM_TEST_UDP_FAIL` 触发，生产构建不读取这些变量。单元测试另可调用测试专用重置函数；不是公共接口。快照保存包含常规文件 I/O，UDP 发送为一次非阻塞调用，无发送队列或自动补发。第一版不执行 fsync，不保证机器断电耐久性。
+
+
+A 的监听器现已接入，正式服务器与三个 C CLI 的第三阶段本机联调由 `make test-stage3-integration` / `make test-stage3-integration-sanitize` 运行。完整入口为 `make test-stage3 test-stage3-sanitize`，接入修复和平台证据见 [第三阶段检查](../../docs/results/stage3-checks.md)。原 B 独立记录保留为 11 月 18 日状态。

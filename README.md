@@ -2,7 +2,7 @@
 
 网络编程课程项目：使用 C11 和 POSIX Socket 实现校园二手交易命令行 Demo。
 
-**当前状态（2026-11-17）：第一、二阶段已完成 macOS 本地及 Ubuntu 22.04 容器回归验收。A 的 8 个交互命令已接入，正式 C 服务器和三个真实 C 客户端完成交易流程，普通及 ASan/UBSan 检查通过。** 服务器支持商品发布与分页、报价与处理、交易查询和双方确认，业务数据保存在内存。持久化和 UDP 属于第三阶段。阶段验收及方案核对见 [第二阶段检查](docs/results/stage2-checks.md)，操作步骤及贡献见 [第二阶段交接](docs/stage2-handoff.md)。第三阶段本次未开展。
+**当前状态（2026-11-20）：A 的独立 UDP 监听器已接入，第三阶段本机技术验收通过。** 正式服务器、三个真实 C 客户端和监听器已验证交易、重启恢复、保存失败和三类通知；广播送达、跨机器及第四阶段尚未验收。运行步骤见 [第三阶段交接](docs/stage3-handoff.md)，平台、修复与日志见 [第三阶段检查](docs/results/stage3-checks.md)。第一、二阶段功能继续兼容。
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
 
@@ -61,7 +61,7 @@ must-campus-market/
 - TCP 处理业务，UDP 只展示动态；交易状态以 TCP 查询为准。
 - TCP 默认端口 `24020`，UDP 默认端口 `24021`，实现时支持参数修改。
 - 协议沿用 `MCM1`、版本 1、16 字节头、最多 4096 字节负载。登录线格式保持兼容，第二阶段按 S2 v1 约定实现；开工包 API 见调用指南。
-- 金额使用整数澳门币分；第二阶段业务仅存内存，断线保留、重启清空。第三阶段将商品、报价、交易和确认位放入同一份版本化快照。
+- 金额使用整数澳门币分；商品、报价、交易、确认位和编号保存于同一份 MCMS v1 快照，断线保留并可跨进程重启恢复。
 
 ## 构建和运行
 
@@ -109,8 +109,57 @@ docs/plans 中的原始 Word 保留作历史计划，开工包只附本次分工
 
 ## 参考资料
 
-参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前实现及验证范围见验收记录；第二阶段公共依赖、正式服务器、交互客户端及本地阶段联调已完成，持久化和 UDP 属于第三阶段，本次未开展。
+参考项目的用途和完整网址见 [参考资料](docs/references.md)。当前实现及验证范围见验收记录；第二阶段已完成，第三阶段 B 的独立实现与测试见下节，A 监听器接入和本机验收见 [第三阶段检查](docs/results/stage3-checks.md)。
 
 ## 第三阶段开工包
 
-S3-B1-20261118 的入口见 [开工说明](docs/stage3-starter.md)，UDP 和快照约定见 [接口合同](docs/stage3-interfaces.md)。`make udp-listener` 构建 A 的骨架；`make test-stage3-deps` 自检 B 的依赖，`make test-stage3-listener` 是待 A 实现后运行的完整功能检查（当前骨架必须失败）。
+S3-B1-20261118 的入口见 [开工说明](docs/stage3-starter.md)，UDP 和快照约定见 [接口合同](docs/stage3-interfaces.md)。历史包保留当时的骨架；当前 `make udp-listener` 构建已接入的完整监听器。`make test-stage3-deps` 自检公共依赖，`make test-stage3-listener` 验收监听器；`make test-stage3` / `make test-stage3-sanitize` 包含本机完整接入检查。
+
+## 第三阶段 B 端运行与恢复
+
+B 的完整快照、失败回滚和正式 UDP 发送已实现；A 的监听器已接入并通过本机联调。B 的独立测试使用 Python UDP socket 捕获正式服务器数据报，见 [B 端测试记录](docs/results/stage3-b-checks.md)。
+
+```sh
+make all udp-listener
+./bin/mcm-server --help
+./bin/mcm-server 24020 --snapshot data/runtime/market.snapshot --udp-host 127.0.0.1 --udp-port 24021
+# 另一终端使用现有客户端：
+./bin/mcm-client 127.0.0.1 24020
+# 不需要通知时：
+./bin/mcm-server 24020 --snapshot data/runtime/market.snapshot --no-udp
+```
+
+上面两条服务器启动命令择一运行。旧的 `./bin/mcm-server [TCP端口]` 仍可用：默认 TCP 24020、快照 `data/runtime/market.snapshot`、UDP 目标 `127.0.0.1:24021`。相对快照路径相对于启动目录；首次业务保存创建缺失父目录（0700），快照文件为 0600。仅允许单个服务器独占同一数据目录。`--no-udp` 与显式 `--udp-host`、`--udp-port`、`--udp-broadcast` 互斥；参数重复、缺值或无效时启动失败。
+
+每次实际业务变更自动保存，无需手动保存命令。使用 Ctrl-C 或 SIGTERM 停止后，在同一工作目录、使用同一 `--snapshot` 路径重新启动，即恢复商品、报价、交易、确认位及全部编号。客户端须重新连接、登录并查询；会话和请求缓存不恢复。仅 ENOENT 初始化空库；坏文件、权限错误和读取错误会报错退出，保留原文件。残留 `.tmp.*` 不用于恢复。若需新业务数据，选择新的快照路径；不要为排错删除损坏快照。
+
+保存流程为候选状态 → 同目录唯一临时文件 → 写入/刷新/关闭 → 原子替换 → 内存提交 → TCP 成功响应排队 → UDP。保存失败返回 `9999 snapshot save failed`，旧状态和所有编号不变。通知采用一次非阻塞发送；发送失败记录事件编号、类型和目标，不回滚业务，不重试写请求。不承诺机器断电耐久性。
+
+无需 A 监听器的单播验证及回归：
+
+```sh
+make test-stage3-b                 # C 快照/回滚 + 正式服务器重启/故障/UDP
+make test-stage3-b-sanitize        # 同范围 ASan/UBSan，另含会话单元
+make test-stage3-deps              # 原公共 UDP/模拟工具自检
+make test-stage3-deps-sanitize
+make test-stage2 test-stage2-sanitize test-b  # 第一、二阶段完整回归
+```
+
+`test-stage3-b` 的快照、TCP 端口、UDP 端口均隔离且等待有界。权限测试须以普通用户执行（root 会绕过 000/0500 权限）；容器也使用非 root 用户。故障注入仅在 `build/tests/server-persistence-fault*` 和测试程序中编译启用，正式 `bin/mcm-server` 没有测试开关。Python 测试本身不受 C sanitizer 插桩。
+
+广播启动示例为 `./bin/mcm-server 24020 --udp-host BROADCAST_IP --udp-port 24021 --udp-broadcast`，须将 `BROADCAST_IP` 替换为实际网络的数字 IPv4 广播地址。此参数只开启 SO_BROADCAST，不自动选择网卡。当前仅验证本机回环单播和参数配置，未验证局域网广播送达或跨机器收发。监听器及正式服务器/三个 C CLI 联调可用 `make test-stage3`、`make test-stage3-sanitize` 复现；第四阶段另行安排。
+
+
+## 已接入监听器的运行入口
+
+先在另一终端运行 `./bin/mcm-udp-listener --bind 127.0.0.1 --port 24021`，再启动上面的服务器；三类事件会显示在监听器终端。完整启动步骤、断线重登和重启恢复见 [第三阶段交接](docs/stage3-handoff.md)。
+
+```sh
+make test-stage3 test-stage3-sanitize  # 公共依赖、监听器、回滚、真实三客户端联调
+make test-stage3-integration          # 只运行正式服务器 + 三 CLI + A 监听器
+make test-stage3-integration-sanitize
+```
+
+A 原说明未填写的实测栏保持原文，B 的验收、接入修复和平台证据单独保存于 [第三阶段检查](docs/results/stage3-checks.md)。
+
+提交前的静态检查、重新回归和发布范围见 [第三阶段提交前检查](docs/results/stage3-prepush-checks.md)。本轮仅提交第三阶段，第四阶段暂不开展。

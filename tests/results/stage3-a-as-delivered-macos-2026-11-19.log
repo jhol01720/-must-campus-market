@@ -1,0 +1,7 @@
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic  src/client/udp_listener.c src/common/udp_event.c src/common/market_protocol.c  -o bin/mcm-udp-listener
+python3 tests/test_udp_listener.py ./bin/mcm-udp-listener
+PASS A listener: parameters, bind conflict, defaults, 25 fixtures, recovery, order, idle signals and rebind (loopback only)
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer  src/client/udp_listener.c src/common/udp_event.c src/common/market_protocol.c  -o build/tests/udp-listener-sanitize
+python3 tests/test_udp_listener.py ./build/tests/udp-listener-sanitize
+PASS A listener: parameters, bind conflict, defaults, 25 fixtures, recovery, order, idle signals and rebind (loopback only)
+EXIT_CODE=0

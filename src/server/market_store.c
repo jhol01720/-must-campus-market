@@ -54,6 +54,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
     mcm_offer offer = {0}, *offer_target = NULL;
     mcm_trade trade = {0}, *trade_target = NULL;
     bool add_item = false, add_offer = false, add_trade = false;
+    bool event = false;
     uint8_t frame[MCM_MAX_FRAME_SIZE];
     size_t payload_size = 0, i;
     mcm_codec_result result;
@@ -100,6 +101,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         memcpy(item.description, request.post.description, sizeof(item.description));
         item_target = &s->items[s->item_count];
         add_item = true;
+        event = true;
         break;
     case MCM_MSG_LIST_ITEMS:
         for (i = 0; i < s->item_count; ++i) {
@@ -171,6 +173,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         trade.state = MCM_TRADE_RESERVED;
         trade_target = &s->trades[s->trade_count];
         add_trade = true;
+        event = true;
         item = *p;
         item.state = MCM_ITEM_RESERVED;
         item_target = p;
@@ -192,6 +195,9 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         if (user_id == t->seller_id) trade.seller_confirmed = 1;
         else trade.buyer_confirmed = 1;
         if (trade.seller_confirmed && trade.buyer_confirmed) trade.state = MCM_TRADE_COMPLETED;
+        if (trade.seller_confirmed == t->seller_confirmed &&
+            trade.buyer_confirmed == t->buyer_confirmed) break;
+        event = trade.state == MCM_TRADE_COMPLETED && t->state != MCM_TRADE_COMPLETED;
         trade_target = t;
         item = *p;
         item.state = trade.state;
@@ -272,7 +278,10 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
     if (mcm_encode_header(&reply, frame, sizeof(frame)) != MCM_CODEC_OK)
         return MCM_STATUS_INTERNAL_ERROR;
 
+    if (event && s->last_event_id == UINT32_MAX) return MCM_STATUS_RESOURCE_LIMIT;
+
     /* No fallible operations, allocations or I/O after this commit point. */
+    if (event) ++s->last_event_id;
     if (item_target != NULL) *item_target = item;
     if (offer_target != NULL) *offer_target = offer;
     if (trade_target != NULL) *trade_target = trade;

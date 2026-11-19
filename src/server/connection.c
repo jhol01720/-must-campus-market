@@ -1,4 +1,5 @@
 #include "connection.h"
+#include "market_runtime.h"
 
 #include <errno.h>
 #include <stdlib.h>
@@ -66,7 +67,7 @@ static const char *error_text(uint16_t status, uint8_t type)
 }
 
 static int make_response(const connection *conn, uint16_t status,
-                         uint8_t *out, size_t *size)
+                         uint8_t *out, size_t *size, const char *override)
 {
     mcm_header header = {MCM_PROTOCOL_MAGIC, MCM_PROTOCOL_VERSION,
                         MCM_MSG_LOGIN, MCM_FLAGS_SUCCESS,
@@ -79,7 +80,7 @@ static int make_response(const connection *conn, uint16_t status,
             return -1;
     } else {
         mcm_error_response error = {0};
-        const char *message = error_text(status, conn->header.message_type);
+        const char *message = override ? override : error_text(status, conn->header.message_type);
         error.status_code = status;
         error.original_type = conn->header.message_type;
         error.message_length = (uint8_t)strlen(message);
@@ -102,7 +103,7 @@ static int reply_error(connection *conn, uint16_t status, bool drain, uint64_t n
 {
     uint8_t response[SERVER_RESPONSE_SIZE];
     size_t size;
-    if (make_response(conn, status, response, &size) < 0)
+    if (make_response(conn, status, response, &size, NULL) < 0)
         return -1;
     enqueue(conn, response, size);
     if (drain) {
@@ -120,6 +121,8 @@ static int dispatch(connection *conn, session_store *store,
     uint8_t response[SERVER_RESPONSE_SIZE];
     mcm_login_request login;
     request_entry *entry;
+    int save_failed=0;
+    mcm_udp_event event={0};
     for (i = 0; i < MCM_REQUEST_CACHE_SIZE; ++i) {
         entry = &conn->cache[i];
         if (entry->request_id == conn->header.request_id) {
@@ -142,11 +145,11 @@ static int dispatch(connection *conn, session_store *store,
             status = session_login(store, &conn->session, &login);
     }
     else
-        status = market_dispatch(market, conn->session.user_id, &conn->header,
+        status = market_execute(market, conn->session.user_id, &conn->header,
                                   conn->rx + MCM_HEADER_SIZE, response,
-                                  sizeof(response), &response_size);
+                                  sizeof(response), &response_size, &save_failed, &event);
     if ((status != 0 || conn->header.message_type == MCM_MSG_LOGIN) &&
-        make_response(conn, status, response, &response_size) < 0)
+        make_response(conn, status, response, &response_size, save_failed ? "snapshot save failed" : NULL) < 0)
         return -1; /* Caller releases any newly bound session. */
     enqueue(conn, response, response_size);
     entry = &conn->cache[conn->next_entry];
@@ -155,6 +158,7 @@ static int dispatch(connection *conn, session_store *store,
     entry->response_size = response_size;
     memcpy(entry->request, conn->rx, conn->rx_used);
     memcpy(entry->response, response, response_size);
+    market_notify(market, &event);
     conn->highest_id = conn->header.request_id;
     conn->next_entry = (conn->next_entry + 1) % MCM_REQUEST_CACHE_SIZE;
     return 0;

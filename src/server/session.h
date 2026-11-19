@@ -13,6 +13,7 @@ typedef struct {
     uint32_t online[SERVER_ACCOUNT_COUNT];
 } session_store;
 
+int session_user_exists(uint32_t user_id);
 void session_store_init(session_store *store);
 /* Request must have passed mcm_decode_login_request. Zero means success. */
 uint16_t session_login(session_store *store, server_session *session,

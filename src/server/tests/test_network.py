@@ -67,12 +67,13 @@ class Server:
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
+        self.directory = tempfile.TemporaryDirectory(prefix="mcm-server-test-")
         self.log = tempfile.TemporaryFile()
         self.process = None
         self.sockets = []
         try:
             self.process = subprocess.Popen([str(BINARY), str(self.port)],
-                                            stdout=self.log, stderr=self.log)
+                                            stdout=self.log, stderr=self.log, cwd=self.directory.name)
             deadline = time.monotonic() + 4
             while time.monotonic() < deadline:
                 if self.process.poll() is not None:
@@ -91,6 +92,7 @@ class Server:
                 self.stop_child()
             finally:
                 self.log.close()
+                self.directory.cleanup()
             raise
 
     def stop_child(self):
@@ -124,6 +126,7 @@ class Server:
             self.log.seek(0)
             output = self.log.read().decode(errors="replace")
             self.log.close()
+            self.directory.cleanup()
         assert graceful, "Server ignored SIGTERM"
         assert self.process.returncode == 0, output
         assert "demo123" not in output and "wrongpw" not in output

@@ -6,7 +6,8 @@ LDFLAGS ?=
 LDLIBS ?=
 STRICT = -std=c11 -Wall -Wextra -Werror -pedantic
 INCLUDES = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server
-SERVER_SRC = src/server/server.c src/server/connection.c src/server/session.c src/server/market_store.c
+PERSIST_SRC = src/server/snapshot.c src/server/market_runtime.c
+SERVER_SRC = $(PERSIST_SRC) src/server/server.c src/server/connection.c src/server/session.c src/server/market_store.c
 SERVER_HEADERS = $(wildcard src/server/*.h)
 SERVER_OBJ = $(SERVER_SRC:%.c=build/%.o)
 # Shared production codecs. Never link the test substitute into bin/.
@@ -46,7 +47,7 @@ build/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -MMD -MP -c $< -o $@
 
-build/tests/server-stub: $(SERVER_SRC) src/common/market_protocol.c $(TEST_DIR)/codec_stub.c $(COMMON_HEADERS) $(SERVER_HEADERS)
+build/tests/server-stub: $(SERVER_SRC) src/common/market_protocol.c src/common/udp_event.c $(TEST_DIR)/codec_stub.c $(COMMON_HEADERS) $(SERVER_HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -DMCM_TEST_CODEC $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
 
@@ -60,7 +61,7 @@ build/tests/connection-fault.o: src/server/connection.c $(SERVER_HEADERS) $(COMM
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(IO_FAULT_FLAGS) -c $< -o $@
 
-build/tests/test-io: build/tests/connection-fault.o src/server/session.c src/server/market_store.c src/common/market_protocol.c $(TEST_DIR)/codec_stub.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS)
+build/tests/test-io: build/tests/connection-fault.o src/server/session.c src/server/market_store.c $(PERSIST_SRC) src/common/udp_event.c src/common/market_protocol.c $(TEST_DIR)/codec_stub.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
 
 test-session: build/tests/test-session
@@ -188,7 +189,7 @@ test-stage2-server: server test-io build/tests/test-market-store build/tests/cli
 build/tests/connection-fault-sanitize.o: src/server/connection.c $(SERVER_HEADERS) $(COMMON_HEADERS) $(IO_FAULT_HEADER) Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(IO_FAULT_FLAGS) -c $< -o $@
-build/tests/test-io-sanitize: build/tests/connection-fault-sanitize.o src/server/session.c src/server/market_store.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+build/tests/test-io-sanitize: build/tests/connection-fault-sanitize.o src/server/session.c src/server/market_store.c $(PERSIST_SRC) src/common/udp_event.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
 test-stage2-server-sanitize: build/tests/server-sanitize build/tests/test-market-store-sanitize build/tests/client-market-probe-sanitize build/tests/test-io-sanitize
 	./build/tests/test-io-sanitize
@@ -217,7 +218,7 @@ build/tests/connection-fault-fortify.o: src/server/connection.c $(SERVER_HEADERS
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(FORTIFY_TEST_FLAGS) $(IO_FAULT_FLAGS) -c $< -o $@
 build/tests/test-net-io-fortify: build/tests/net-io-fault-fortify.o $(NET_TEST_SRC) $(COMMON_HEADERS) Makefile
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(FORTIFY_TEST_FLAGS) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
-build/tests/test-io-fortify: build/tests/connection-fault-fortify.o src/server/session.c src/server/market_store.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+build/tests/test-io-fortify: build/tests/connection-fault-fortify.o src/server/session.c src/server/market_store.c $(PERSIST_SRC) src/common/udp_event.c src/common/protocol.c src/common/market_protocol.c $(TEST_DIR)/test_io.c $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
 	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(FORTIFY_TEST_FLAGS) $(LDFLAGS) $(filter %.c %.o,$^) $(LDLIBS) -o $@
 test-io-fortify: build/tests/test-net-io-fortify build/tests/test-io-fortify
 	./build/tests/test-net-io-fortify
@@ -252,3 +253,51 @@ test-stage3-listener: udp-listener
 	$(PYTHON) tests/test_udp_listener.py ./bin/mcm-udp-listener
 test-stage3-listener-sanitize: udp-listener-sanitize
 	$(PYTHON) tests/test_udp_listener.py ./build/tests/udp-listener-sanitize
+
+# B-only stage 3 checks; no dependency on A's listener implementation.
+SNAPSHOT_TEST_SRC = src/server/tests/test_snapshot.c src/server/market_store.c src/server/session.c $(PERSIST_SRC) src/common/protocol.c $(UDP_SRC)
+.PHONY: test-stage3-b test-stage3-b-sanitize
+build/tests/test-snapshot: $(SNAPSHOT_TEST_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -DMCM_TEST_PERSISTENCE $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+build/tests/test-snapshot-sanitize: $(SNAPSHOT_TEST_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) -DMCM_TEST_PERSISTENCE $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+build/tests/server-persistence-fault: $(SERVER_SRC) $(COMMON_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) -DMCM_TEST_PERSISTENCE $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+build/tests/server-persistence-fault-sanitize: $(SERVER_SRC) $(COMMON_SRC) $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) -DMCM_TEST_PERSISTENCE $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+build/tests/test-session-sanitize: src/server/session.c $(TEST_DIR)/test_session.c $(COMMON_HEADERS) $(SERVER_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
+test-stage3-b: server build/tests/server-persistence-fault build/tests/test-snapshot
+	./build/tests/test-snapshot
+	$(PYTHON) tests/test_stage3_server.py ./bin/mcm-server ./build/tests/server-persistence-fault
+test-stage3-b-sanitize: build/tests/server-sanitize build/tests/server-persistence-fault-sanitize build/tests/test-snapshot-sanitize build/tests/test-session-sanitize
+	./build/tests/test-session-sanitize
+	./build/tests/test-snapshot-sanitize
+	$(PYTHON) tests/test_stage3_server.py ./build/tests/server-sanitize ./build/tests/server-persistence-fault-sanitize
+
+# B's delivery-integration checks for listener error paths.
+LISTENER_FAULT_SRC = tests/test_udp_listener_faults.c $(UDP_SRC)
+.PHONY: test-stage3-listener-faults test-stage3-listener-faults-sanitize
+build/tests/udp-listener-faults: $(LISTENER_FAULT_SRC) src/client/udp_listener.c $(UDP_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(CFLAGS) $(STRICT) $(LDFLAGS) $(LISTENER_FAULT_SRC) $(LDLIBS) -o $@
+build/tests/udp-listener-faults-sanitize: $(LISTENER_FAULT_SRC) src/client/udp_listener.c $(UDP_HEADERS) Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(INCLUDES) $(STRICT) $(SANITIZERS) $(LDFLAGS) $(LISTENER_FAULT_SRC) $(LDLIBS) -o $@
+test-stage3-listener-faults: build/tests/udp-listener-faults
+	$(PYTHON) tests/test_udp_listener_faults.py ./build/tests/udp-listener-faults
+test-stage3-listener-faults-sanitize: build/tests/udp-listener-faults-sanitize
+	$(PYTHON) tests/test_udp_listener_faults.py ./build/tests/udp-listener-faults-sanitize
+
+.PHONY: test-stage3-integration test-stage3-integration-sanitize test-stage3 test-stage3-sanitize
+test-stage3-integration: all udp-listener build/tests/server-persistence-fault
+	$(PYTHON) tests/test_stage3_integration.py ./bin/mcm-server ./bin/mcm-client ./bin/mcm-udp-listener ./build/tests/server-persistence-fault
+test-stage3-integration-sanitize: build/tests/server-sanitize build/tests/client-sanitize udp-listener-sanitize build/tests/server-persistence-fault-sanitize
+	$(PYTHON) tests/test_stage3_integration.py ./build/tests/server-sanitize ./build/tests/client-sanitize ./build/tests/udp-listener-sanitize ./build/tests/server-persistence-fault-sanitize
+test-stage3: test-stage3-deps test-stage3-listener test-stage3-listener-faults test-stage3-b test-stage3-integration
+test-stage3-sanitize: test-stage3-deps-sanitize test-stage3-listener-sanitize test-stage3-listener-faults-sanitize test-stage3-b-sanitize test-stage3-integration-sanitize

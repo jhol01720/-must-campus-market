@@ -13,6 +13,13 @@ static const struct {
     {"demo_buyer2", "demo123", 3}
 };
 
+int session_user_exists(uint32_t user_id)
+{
+    for (size_t i=0; i<SERVER_ACCOUNT_COUNT; ++i)
+        if (accounts[i].user_id==user_id) return 1;
+    return 0;
+}
+
 void session_store_init(session_store *store)
 {
     memset(store, 0, sizeof(*store));

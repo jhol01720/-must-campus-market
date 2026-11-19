@@ -11,7 +11,8 @@ typedef struct {
     mcm_offer offers[MCM_MAX_OFFERS];
     mcm_trade trades[MCM_MAX_TRADES];
     size_t item_count, offer_count, trade_count;
-    uint32_t last_item_id, last_offer_id, last_trade_id;
+    uint32_t last_item_id, last_offer_id, last_trade_id, last_event_id;
+    struct market_runtime *runtime; /* Never serialized; NULL for memory-only unit tests. */
 } market_store;
 
 /* Called synchronously by the single-threaded select loop after cache checks.

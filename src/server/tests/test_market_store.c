@@ -168,6 +168,18 @@ static void capacity_and_ids(void)
     reset(); post(0); make_offer(1, 2, 0);
     store->last_trade_id = UINT32_MAX;
     operate(MCM_MSG_ACCEPT_OFFER, 1, 1, sizeof(response), MCM_STATUS_RESOURCE_LIMIT);
+    reset(); store->last_event_id = UINT32_MAX;
+    post(MCM_STATUS_RESOURCE_LIMIT);
+    reset(); post(0); make_offer(1, 2, 0);
+    store->last_event_id = UINT32_MAX;
+    operate(MCM_MSG_ACCEPT_OFFER, 1, 1, sizeof(response), MCM_STATUS_RESOURCE_LIMIT);
+    store->last_event_id = 1;
+    operate(MCM_MSG_ACCEPT_OFFER, 1, 1, sizeof(response), 0);
+    store->last_event_id = UINT32_MAX;
+    operate(MCM_MSG_CONFIRM_TRADE, 1, 1, sizeof(response), 0);
+    operate(MCM_MSG_CONFIRM_TRADE, 1, 2, sizeof(response), MCM_STATUS_RESOURCE_LIMIT);
+    operate(MCM_MSG_ACCEPT_OFFER, 1, 1, sizeof(response), 0);
+    CHECK(store->last_event_id == UINT32_MAX);
     puts("PASS store: actual 1024/8192/1024 capacities, terminal records retained, UINT32_MAX without wrap");
 }
 
