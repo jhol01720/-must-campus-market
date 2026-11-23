@@ -1,4 +1,4 @@
-import { ExchangeStamp } from "./ExchangeStamp";
+import { CampusHeading } from "./CampusHeading";
 import { useEffect, useRef, useState } from "react";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { ImagePlus, LoaderCircle, PencilLine, X } from "lucide-react";
@@ -215,20 +215,19 @@ export function Publish({
     }
   }
   return (
-    <div className="publish-layout">
-      <button
-        type="button"
-        className="text-button back-to-market"
-        onClick={onCancel}
-        disabled={publishing || uploading}
-      >
-        返回集市
-      </button>
-      <header className="publish-heading">
-        <ExchangeStamp />
+    <>
+      <CampusHeading className="publish-heading">
+        <button
+          type="button"
+          className="text-button back-to-market"
+          onClick={onCancel}
+          disabled={publishing || uploading}
+        >
+          返回集市
+        </button>
         <h1>发布闲置</h1>
         <p>放上照片，写清情况，价格由你定。</p>
-      </header>
+      </CampusHeading>
       <form className="publish-form" onSubmit={publish}>
         <section
           className={"publish-photos" + (dragging ? " drag-over" : "")}
@@ -458,6 +457,6 @@ export function Publish({
           </div>
         </section>
       </form>
-    </div>
+    </>
   );
 }

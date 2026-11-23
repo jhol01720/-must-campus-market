@@ -1,5 +1,5 @@
 import { ExchangeStamp } from "./ExchangeStamp";
-import campusExchange from "./assets/must-campus-exchange.png";
+import { CampusHeading } from "./CampusHeading";
 import {
   lazy,
   Suspense,
@@ -48,15 +48,6 @@ const offerName: Record<number, string> = {
   4: "商品已有其他交易",
   5: "咨询中",
 };
-function CampusHeading({ className, children }: { className: string; children: React.ReactNode }) {
-  return (
-    <section className={`campus-heading ${className}`}>
-      <div>{children}</div>
-      <img className="campus-scene" src={campusExchange} width={196} height={73} alt="" />
-    </section>
-  );
-}
-
 function Modal({
   open,
   onOpenChange,
@@ -748,16 +739,14 @@ export default function App() {
             </div>
           </>
         )}
-        {!(page === "publish" && user) && (
-          <footer className="bottom-note">
-            <span>MUST CAMPUS MARKET</span>
-            <p>闲置流转，校园见。</p>
-            <span className="footer-postmark">
-              澳门 · 氹仔
-              <ExchangeStamp />
-            </span>
-          </footer>
-        )}
+        <footer className="bottom-note">
+          <span>MUST CAMPUS MARKET</span>
+          <p>闲置流转，校园见。</p>
+          <span className="footer-postmark">
+            澳门 · 氹仔
+            <ExchangeStamp />
+          </span>
+        </footer>
       </main>
       <Modal
         open={loginOpen}

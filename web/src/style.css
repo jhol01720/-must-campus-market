@@ -703,19 +703,10 @@ main {
   margin-bottom: 18px;
   font-size: 0.875rem;
 }
-.publish-layout {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 22px 0 40px;
-}
 .back-to-market {
   color: var(--muted);
   font-size: 0.875rem;
-}
-.publish-heading {
-  padding: 20px 0 20px;
-  margin-bottom: 30px;
-  border-bottom: 1px solid var(--accent-border);
+  margin-bottom: 8px;
 }
 .publish-heading h1 {
   margin: 0;
@@ -723,11 +714,13 @@ main {
   font-weight: 600;
   letter-spacing: -0.025em;
 }
-.publish-heading > p {
+.publish-heading p {
   font-size: 0.875rem;
   margin: 6px 0 0;
 }
 .publish-form {
+  max-width: 1080px;
+  margin: 0 auto;
   padding: 20px;
   align-items: start;
   border: 1px solid var(--card-outline);
@@ -1051,18 +1044,8 @@ main {
   margin: 0;
   font-size: 1rem;
 }
-.publish-heading {
-  position: relative;
-  min-height: 96px;
-  padding-right: 144px;
-}
 .exchange-stamp {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  width: 95px;
   aspect-ratio: 126 / 88;
-  transform: translateY(-50%) rotate(-7deg);
   filter: drop-shadow(1px 2px 1px #23384a25);
   pointer-events: none;
 }
@@ -1297,14 +1280,6 @@ main {
     margin-bottom: 20px;
   }
   .campus-scene { width: 196px; }
-  .publish-heading {
-    min-height: 78px;
-    padding-right: 68px;
-  }
-  .exchange-stamp {
-    right: 0;
-    width: 61px;
-  }
   .market-intro h1 {
     font-size: 1.5rem;
     line-height: 1.875rem;
@@ -1437,19 +1412,8 @@ main {
     gap: 8px;
   }
   .footer-postmark .exchange-stamp { width: 42px; }
-  .publish-layout {
-    padding-top: 16px;
-  }
-  .publish-heading {
-    padding: 16px 68px 16px 0;
-    margin-bottom: 24px;
-    display: block;
-  }
   .publish-heading h1 {
     font-size: 1.5rem;
-  }
-  .publish-heading > p {
-    margin-top: 6px;
   }
   .publish-form {
     padding: 12px;
