@@ -6,8 +6,6 @@
 
 00:12 台灯上传和到货提醒 · 01:08 询问划痕、从 38 改价到 35 MOP · 02:24 双方核对成交记录 · 02:35 发布教材、取消交接和重新上架。
 
-[观看上一版录屏（台灯上传分屏与已售记录）](docs/enhanced/midterm-demo-before-campus-pixel.mp4)
-
 本项目以 C11 和 POSIX Socket 实现校园二手交易。第四阶段已接入 A 提供的四组场景底稿，由 B 对齐正式接口并实测。版本、执行人和各环境的实际结果见[接入验收记录](docs/handoffs/stage4-a-delivery.md)。
 
 仓库地址：[https://github.com/jhol01720/-must-campus-market](https://github.com/jhol01720/-must-campus-market)
