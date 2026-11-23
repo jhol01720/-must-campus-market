@@ -29,7 +29,7 @@ def frame(rid=1, payload=b"", kind=1, flags=0, version=1, magic=b"MCM1", length=
                        len(payload) if length is None else length) + payload
 
 
-def login(rid=1, name="demo_seller", password="demo123"):
+def login(rid=1, name="user1", password="test123"):
     return frame(rid, struct.pack("!16s32s", name.encode(), password.encode()))
 
 
@@ -129,7 +129,7 @@ class Server:
             self.directory.cleanup()
         assert graceful, "Server ignored SIGTERM"
         assert self.process.returncode == 0, output
-        assert "demo123" not in output and "wrongpw" not in output
+        assert "test123" not in output and "wrongpw" not in output
 
 
 class HarnessTests(unittest.TestCase):
@@ -185,28 +185,31 @@ class NetworkTests(unittest.TestCase):
 
     def test_golden_success_replay_and_already_authenticated(self):
         sock = self.server.connect()
-        raw = self.exchange(sock, VECTORS["login_request"], 0)
+        # Keep the original response vector: only the demo credentials changed.
+        raw = self.exchange(sock, login(42), 0)
         self.assertEqual(raw, VECTORS["login_success"])
-        self.assertEqual(self.exchange(sock, VECTORS["login_request"], 0), raw)
-        self.exchange(sock, login(43, name="demo_buyer1"), 1005)
+        self.assertEqual(self.exchange(sock, login(42), 0), raw)
+        self.exchange(sock, login(43, name="user2"), 1005)
         # Format checks precede existing authentication.
         self.exchange(sock, frame(44, b"bad"), 1001)
 
     def test_wrong_password_unknown_user_and_retry(self):
         sock = self.server.connect()
-        self.assertEqual(self.exchange(sock, VECTORS["login_wrong_password"], 1004),
+        self.assertEqual(self.exchange(sock, login(42, password="wrongpw"), 1004),
                          VECTORS["login_invalid_credentials"])
         self.exchange(sock, login(43, name="unknown"), 1004)
-        self.exchange(sock, login(44), 0)
+        self.exchange(sock, login(44, password="demo123"), 1004)
+        self.exchange(sock, login(45, name="demo_seller", password="demo123"), 1004)
+        self.exchange(sock, login(46), 0)
 
     def test_duplicate_checks_credentials_and_caches_failure(self):
         a, b = self.server.connect(), self.server.connect()
         self.exchange(a, login(), 0)
         self.exchange(b, login(password="wrongpw"), 1004)
-        raw = self.exchange(b, VECTORS["login_request"], 1003)
+        raw = self.exchange(b, login(42), 1003)
         self.assertEqual(raw, VECTORS["login_duplicate"])
         a.close()
-        self.assertEqual(self.exchange(b, VECTORS["login_request"], 1003), raw)
+        self.assertEqual(self.exchange(b, login(42), 1003), raw)
         self.relogin(b, 43)
 
     def relogin(self, sock, first=1):
@@ -221,7 +224,7 @@ class NetworkTests(unittest.TestCase):
         self.fail("Old connection was not cleaned up")
 
     def test_three_accounts(self):
-        for uid, name in enumerate(("demo_seller", "demo_buyer1", "demo_buyer2"), 1):
+        for uid, name in enumerate(("user1", "user2", "user3"), 1):
             raw = self.exchange(self.server.connect(), login(name=name), 0)
             self.assertEqual(struct.unpack("!II", raw[16:]), (1000 + uid, uid))
 
@@ -277,7 +280,7 @@ class NetworkTests(unittest.TestCase):
         request = login()
         slow.sendall(request[:1])
         start = time.monotonic()
-        self.exchange(self.server.connect(), login(name="demo_buyer1"), 0)
+        self.exchange(self.server.connect(), login(name="user2"), 0)
         self.assertLess(time.monotonic() - start, 1)
         for byte in request[1:]:
             slow.sendall(bytes([byte]))
@@ -335,7 +338,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_complete_login_write_half_close(self):
         sock = self.server.connect()
-        sock.sendall(VECTORS["login_request"])
+        sock.sendall(login(42))
         sock.shutdown(socket.SHUT_WR)
         self.assertEqual(receive(sock), VECTORS["login_success"])
         self.assertEqual(sock.recv(1), b"")
@@ -388,7 +391,7 @@ class NetworkTests(unittest.TestCase):
             self.assertTrue(started.wait(1))
             time.sleep(.5)
             start = time.monotonic()
-            self.exchange(self.server.connect(), login(name="demo_buyer2"), 0)
+            self.exchange(self.server.connect(), login(name="user3"), 0)
             latency = time.monotonic() - start
             self.assertLess(latency, 1)
         finally:

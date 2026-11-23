@@ -1,0 +1,14 @@
+PASS source manifest: 72 unchanged files
+PASS Python syntax: 8 stage-4 files
+COMMAND ['make', 'test-stage4-concurrency']
+python3 scripts/run_stage4_concurrency.py ./build/tests/server-stage4
+NOT IMPLEMENTED: A's stage-4 transaction concurrency delivery is pending
+make: *** [test-stage4-concurrency] Error 1
+EXIT 2 (expected nonzero)
+COMMAND ['/opt/homebrew/opt/python@3.14/bin/python3.14', 'scripts/package_stage4_a.py', '/tmp/mcm-stage4-unimplemented-must-not-package.zip']
+REFUSED: concurrency script is still the starter skeleton
+EXIT 1 (expected nonzero)
+PASS both final make gates include the A concurrency runner
+PASS unfinished A delivery cannot be reported or packaged as complete
+PASS demo refuses existing output directory (FileExistsError; no overwrite)
+PASS all 8 demo runs (macOS/Linux x normal/sanitizer x 2): identical final JSON and snapshot SHA-256

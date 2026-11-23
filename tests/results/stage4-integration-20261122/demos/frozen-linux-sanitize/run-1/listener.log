@@ -1,0 +1,6 @@
+COMMAND ["/tmp/frozen/build/tests/udp-listener-sanitize", "--bind", "127.0.0.1", "--port", "56917"]
+READY bind=127.0.0.1 port=56917
+EVENT NEW_ITEM event=1 item=1 trade=0 seller=1 buyer=0 price=88.00 title=二手显示器
+EVENT RESERVED event=2 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+EVENT COMPLETED event=3 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+STOP

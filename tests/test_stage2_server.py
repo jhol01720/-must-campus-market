@@ -73,7 +73,7 @@ class Peer:
         self.sock = server.connect(receive_buffer)
         self.rid = 0
         if name:
-            self.call(1, struct.pack("!16s32s", name.encode(), b"demo123"))
+            self.call(1, struct.pack("!16s32s", name.encode(), b"test123"))
 
     def call(self, kind, payload, status=0, rid=None, flags=0):
         if rid is None:
@@ -97,8 +97,8 @@ class BusinessTests(unittest.TestCase):
         self.server = self.stack.enter_context(tcp.Server())
 
     def peers(self):
-        return (Peer(self.server, "demo_seller"), Peer(self.server, "demo_buyer1"),
-                Peer(self.server, "demo_buyer2"))
+        return (Peer(self.server, "user1"), Peer(self.server, "user2"),
+                Peer(self.server, "user3"))
 
     def accept(self, seller, buyer, item_id):
         offer = record(buyer.call(0x20, struct.pack("!II", item_id, 8000)), "offer")
@@ -119,7 +119,7 @@ class BusinessTests(unittest.TestCase):
             peer.call(kind, b"", 1001)
 
     def test_authenticated_invalid_fields_are_recoverable(self):
-        seller = Peer(self.server, "demo_seller")
+        seller = Peer(self.server, "user1")
         for title, price in (("", 1), (" \u3000", 1), ("书", 0), ("书", 10000000),
                              ("a" * 64, 1), ("书\n", 1)):
             seller.call(0x10, post(title, price), 1001)
@@ -262,14 +262,14 @@ class BusinessTests(unittest.TestCase):
         p = Peer(self.server)
         p.call(0x11, items(), 1002)
         old = (p.last_request, p.last_response)
-        p.call(1, struct.pack("!16s32s", b"demo_seller", b"demo123"))
+        p.call(1, struct.pack("!16s32s", b"user1", b"test123"))
         p.sock.sendall(old[0]); self.assertEqual(receive(p.sock), old[1])
         for _ in range(31): p.call(0x11, items())
         p.call(0x11, items(), 1007, rid=1)
         p.call(0x10, post())
         p.call(0x10, post("changed"), 1006, rid=p.rid)
         self.assertEqual(p.sock.recv(1), b"")
-        b = Peer(self.server, "demo_buyer1")
+        b = Peer(self.server, "user2")
         self.assertEqual(len(page(b.call(0x11, items()), "item")[1]), 1)
 
     def test_disconnect_relogin_preserves_business_and_resets_cache(self):
@@ -278,14 +278,14 @@ class BusinessTests(unittest.TestCase):
         b.call(0x23, struct.pack("!I", 1))
         b.sock.shutdown(socket.SHUT_WR)
         self.assertEqual(b.sock.recv(1), b"")
-        again = Peer(self.server, "demo_buyer1")
+        again = Peer(self.server, "user2")
         rows = page(again.call(0x25, query()), "trade")[1]
         self.assertEqual(rows[0][6:], (2, 0, 1))
         s.call(0x23, struct.pack("!I", 1))
         self.assertEqual(record(again.call(0x23, struct.pack("!I", 1)), "trade")[6:], (3, 1, 1))
 
     def test_fragmented_chinese_frames_and_half_close_draining(self):
-        p = Peer(self.server, "demo_seller")
+        p = Peer(self.server, "user1")
         wire = tcp.frame(2, post(), kind=0x10)
         for byte in wire: p.sock.sendall(bytes([byte]))
         self.assertEqual(record(receive(p.sock)[16:], "item")[4], "中文教材".encode())
@@ -296,17 +296,17 @@ class BusinessTests(unittest.TestCase):
             self.assertEqual(struct.unpack("!I", response[8:12])[0], rid)
             self.assertEqual(len(page(response[16:], "item")[1]), 1)
         self.assertEqual(p.sock.recv(1), b"")
-        again = Peer(self.server, "demo_seller")
+        again = Peer(self.server, "user1")
         again.sock.sendall(tcp.frame(2, post(), kind=0x10)[:-1])
         again.sock.shutdown(socket.SHUT_WR)
         self.assertEqual(again.sock.recv(1), b"")
-        b = Peer(self.server, "demo_buyer1")
+        b = Peer(self.server, "user2")
         self.assertEqual(len(page(b.call(0x11, items()), "item")[1]), 1)
 
     def test_slow_reader_large_pages_queue_wrap_and_fairness(self):
-        s = Peer(self.server, "demo_seller")
+        s = Peer(self.server, "user1")
         for _ in range(10): s.call(0x10, post())
-        slow = Peer(self.server, "demo_buyer1", receive_buffer=4096)
+        slow = Peer(self.server, "user2", receive_buffer=4096)
         # About 5 MiB of responses exceeds both the application queue and a
         # normal socket send buffer. Keep reading disabled while another peer acts.
         total = 1500
@@ -336,7 +336,7 @@ class BusinessTests(unittest.TestCase):
         self.assertEqual(len(page(s.call(0x25, query()), "trade")[1]), 1)
 
     def test_item_capacity_returns_wire_2006_without_overwrite(self):
-        s = Peer(self.server, "demo_seller")
+        s = Peer(self.server, "user1")
         for i in range(1024):
             self.assertEqual(record(s.call(0x10, post(str(i))), "item")[0], i + 1)
         s.call(0x10, post("overflow"), 2006)

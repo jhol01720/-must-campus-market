@@ -1,0 +1,13 @@
+
+> must-campus-market-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 ./web
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:11:59
+   Duration  95ms (import 38%, transform 25%, worker 21%, tests 15%)
+

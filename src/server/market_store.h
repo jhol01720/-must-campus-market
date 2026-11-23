@@ -2,11 +2,13 @@
 #define MCM_SERVER_MARKET_STORE_H
 
 #include "protocol.h"
+#include "../../include/enhanced.h"
 
 /* One process-owned, zero-initialized store shared by all connections.
  * Append-only arrays are ordered by ID, including terminal records.
  * Allocate on the heap; disconnect never releases business records. */
 typedef struct {
+    mcm_enhanced enhanced;
     mcm_item items[MCM_MAX_ITEMS];
     mcm_offer offers[MCM_MAX_OFFERS];
     mcm_trade trades[MCM_MAX_TRADES];

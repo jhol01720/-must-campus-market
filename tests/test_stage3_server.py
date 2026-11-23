@@ -88,7 +88,7 @@ class Server:
         self.cleanup()
         assert self.process.returncode == 0, self.output
         assert 'Sanitizer' not in self.output and 'runtime error:' not in self.output, self.output
-        assert 'demo123' not in self.output
+        assert 'test123' not in self.output
 
 
 class Stage3(unittest.TestCase):
@@ -103,7 +103,7 @@ class Stage3(unittest.TestCase):
     def server(self, **kwargs): return Server(self.directory,self.port,**kwargs)
 
     def peers(self, server):
-        return tuple(Peer(server,n) for n in ('demo_seller','demo_buyer1','demo_buyer2'))
+        return tuple(Peer(server,n) for n in ('user1','user2','user3'))
 
     def silent(self):
         self.udp.settimeout(.07)
@@ -167,7 +167,7 @@ class Stage3(unittest.TestCase):
 
     def test_disconnect_after_commit_before_reading_reply(self):
         with self.server() as server:
-            s=Peer(server,'demo_seller')
+            s=Peer(server,'user1')
             s.sock.sendall(s2.tcp.frame(2,post(),kind=0x10))
             self.event(1,1)  # persisted, committed and queued, but TCP response not read
             s.sock.setsockopt(socket.SOL_SOCKET,socket.SO_LINGER,struct.pack('ii',1,0))

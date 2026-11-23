@@ -160,6 +160,7 @@ static const char *item_state_name(uint8_t state) {
     switch (state) {
     case MCM_ITEM_AVAILABLE: return "AVAILABLE";
     case MCM_ITEM_RESERVED: return "RESERVED";
+    case MCM_ITEM_OFF_SHELF: return "OFF_SHELF";
     case MCM_ITEM_COMPLETED: return "COMPLETED";
     default: return "UNKNOWN";
     }
@@ -168,6 +169,7 @@ static const char *offer_state_name(uint8_t state) {
     switch (state) {
     case MCM_OFFER_PENDING: return "PENDING";
     case MCM_OFFER_ACCEPTED: return "ACCEPTED";
+    case MCM_OFFER_INQUIRY: return "INQUIRY";
     case MCM_OFFER_REJECTED: return "REJECTED";
     case MCM_OFFER_INVALIDATED: return "INVALIDATED";
     default: return "UNKNOWN";
@@ -176,6 +178,7 @@ static const char *offer_state_name(uint8_t state) {
 static const char *trade_state_name(uint8_t state) {
     switch (state) {
     case MCM_TRADE_RESERVED: return "RESERVED";
+    case MCM_TRADE_CANCELLED: return "CANCELLED";
     case MCM_TRADE_COMPLETED: return "COMPLETED";
     default: return "UNKNOWN";
     }
@@ -214,6 +217,7 @@ static void help(void) {
     puts("offer <item_id> <price>");
     puts("offers <received|sent> [item_id] [after_id] [limit] [state_filter]   state: 0..4");
     puts("accept <offer_id>   reject <offer_id>   confirm <trade_id>");
+    puts("agree <offer_id> [price]   specify the current price for a revised offer");
     puts("trades [all|seller|buyer] [item_id] [after_id] [limit] [state_filter]   state: 0/2/3");
     puts("Use the printed next_after_id for the next page; 0 means the last page.");
 }
@@ -439,17 +443,25 @@ static int cmd_accept(cli_ctx *ctx, char **f, int n, int *exit_code) {
     return 0;
 }
 
-static int cmd_reject(cli_ctx *ctx, char **f, int n, int *exit_code) {
-    if (n != 2) { puts("INPUT_ERROR usage: reject <offer_id>"); return 0; }
+static int cmd_decide_offer(cli_ctx *ctx, char **f, int n, int *exit_code) {
+    int agree = strcmp(f[0], "agree") == 0;
+    if (n != 2 && !(agree && n == 3)) { printf("INPUT_ERROR usage: %s <offer_id>\n", f[0]); return 0; }
     mcm_offer_id_request query = {0};
     if (!parse_u32(f[1], UINT32_MAX, 0, &query.offer_id)) {
         puts("INPUT_ERROR invalid offer_id"); return 0;
     }
     mcm_offer offer;
-    mcm_client_result rc = mcm_client_reject_offer(ctx->market, &query, &offer);
+    uint32_t price;
+    mcm_client_result rc;
+    if (agree && n==3) {
+        if (!parse_price(f[2],&price)) { puts("INPUT_ERROR invalid price"); return 0; }
+        rc=mcm_client_agree_at_price(ctx->market,&query,price,&offer);
+        if (rc==MCM_CLIENT_INVALID_INPUT) { puts("INPUT_ERROR check the current offer price"); return 0; }
+    } else if (agree) rc=mcm_client_agree_offer(ctx->market,&query,&offer);
+    else rc=mcm_client_reject_offer(ctx->market,&query,&offer);
     if (handle_result(rc, ctx->market)) FATAL(1);
     if (rc == MCM_CLIENT_OK) {
-        printf("REJECT_OK offer_id=%" PRIu32 "\n", offer.offer_id);
+        printf("%s offer_id=%" PRIu32 "\n", agree ? "AGREE_OK" : "REJECT_OK", offer.offer_id);
         print_offer(&offer);
     }
     return 0;
@@ -647,7 +659,7 @@ int main(int argc, char **argv) {
         else if (strcmp(verb, "offer") == 0) fatal = cmd_offer(&ctx, fields, n, &exit_code);
         else if (strcmp(verb, "offers") == 0) fatal = cmd_offers(&ctx, fields, n, &exit_code);
         else if (strcmp(verb, "accept") == 0) fatal = cmd_accept(&ctx, fields, n, &exit_code);
-        else if (strcmp(verb, "reject") == 0) fatal = cmd_reject(&ctx, fields, n, &exit_code);
+        else if (strcmp(verb, "agree") == 0 || strcmp(verb, "reject") == 0) fatal = cmd_decide_offer(&ctx, fields, n, &exit_code);
         else if (strcmp(verb, "trades") == 0) fatal = cmd_trades(&ctx, fields, n, &exit_code);
         else if (strcmp(verb, "confirm") == 0) fatal = cmd_confirm(&ctx, fields, n, &exit_code);
         else { puts("INPUT_ERROR unknown command; type help"); continue; }

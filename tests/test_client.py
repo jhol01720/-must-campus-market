@@ -66,7 +66,7 @@ class Client:
             self.buffer += part
             self.history += part
 
-    def login(self, name, password="demo123"):
+    def login(self, name, password="test123"):
         self.send(f"login\n{name}\n{password}\n")
         return self.expect(r"LOGIN_(?:OK|ERROR)[^\n]*\n")
 
@@ -87,7 +87,7 @@ class Client:
                 raise AssertionError("client did not stop on SIGTERM")
             tail = self.process.stdout.read()
             self.history += tail
-            assert b"demo123" not in self.history and b"wrongpw" not in self.history
+            assert b"test123" not in self.history and b"wrongpw" not in self.history
             assert b"AddressSanitizer" not in self.history and b"runtime error:" not in self.history
         finally:
             self.process.stdin.close()
@@ -156,37 +156,37 @@ class StageOneTests(unittest.TestCase):
 
     def test_three_real_c_clients_and_duplicate(self):
         seller, buyer1, buyer2 = [self.client() for _ in range(3)]
-        for client, name, uid in [(seller, "demo_seller", 1), (buyer1, "demo_buyer1", 2),
-                                  (buyer2, "demo_buyer2", 3)]:
+        for client, name, uid in [(seller, "user1", 1), (buyer1, "user2", 2),
+                                  (buyer2, "user3", 3)]:
             line = client.login(name)
             self.assertIn("LOGIN_OK", line)
             self.assertIn(f"user_id={uid} ", line)
             client.send("status\n")
             self.assertIn(f"user_id={uid}", client.expect(r"STATUS authenticated=1[^\n]*\n"))
         duplicate = self.client()
-        self.assertIn("code=1003", duplicate.login("demo_seller"))
+        self.assertIn("code=1003", duplicate.login("user1"))
         for client in (seller, buyer1, buyer2, duplicate):
             client.quit()
 
     def test_wrong_password_retry_already_authenticated(self):
         client = self.client()
-        self.assertIn("code=1004", client.login("demo_seller", "wrongpw"))
+        self.assertIn("code=1004", client.login("user1", "wrongpw"))
         client.send("status\n")
         client.expect("STATUS authenticated=0")
-        self.assertIn("request_id=2", client.login("demo_seller"))
-        self.assertIn("code=1005", client.login("demo_buyer1"))
+        self.assertIn("request_id=2", client.login("user1"))
+        self.assertIn("code=1005", client.login("user2"))
         client.send("status\n")
         client.expect(r"STATUS authenticated=1[^\n]*user_id=1\n")
         client.quit()
 
     def test_disconnect_then_relogin(self):
         first = self.client()
-        old = first.login("demo_seller")
+        old = first.login("user1")
         old_id = int(re.search(r"session_id=(\d+)", old).group(1))
         first.quit()
         second = self.client()
         for _ in range(50):
-            line = second.login("demo_seller")
+            line = second.login("user1")
             if "LOGIN_OK" in line:
                 break
             self.assertIn("code=1003", line)
@@ -198,13 +198,13 @@ class StageOneTests(unittest.TestCase):
 
     def test_local_validation_does_not_send_or_advance_id(self):
         client = self.client()
-        client.send("login\n\ndemo123\n")
+        client.send("login\n\ntest123\n")
         client.expect("INPUT_ERROR invalid login fields")
         client.send("login\n" + "a" * 40 + "\n")
         client.expect("INPUT_ERROR student_id too long")
-        client.send("login\ndemo_seller\n" + "b" * 80 + "\n")
+        client.send("login\nuser1\n" + "b" * 80 + "\n")
         client.expect("INPUT_ERROR password too long")
-        self.assertIn("request_id=1", client.login("demo_seller"))
+        self.assertIn("request_id=1", client.login("user1"))
         client.quit()
 
     def test_max_length_crlf_and_terminal_password_echo(self):
@@ -220,7 +220,7 @@ class StageOneTests(unittest.TestCase):
                                             stderr=subprocess.STDOUT, bufsize=0)
         try:
             terminal.expect("CONNECTED")
-            os.write(master, b"login\ndemo_seller\n")
+            os.write(master, b"login\nuser1\n")
             terminal.expect("password: ")
             deadline = time.monotonic() + 1
             while termios.tcgetattr(slave)[3] & termios.ECHO:
@@ -228,15 +228,15 @@ class StageOneTests(unittest.TestCase):
                 time.sleep(.001)
             while select.select([master], [], [], 0)[0]:
                 os.read(master, 4096)  # discard preceding command/account echo
-            os.write(master, b"demo123\n")
+            os.write(master, b"test123\n")
             terminal.expect("LOGIN_OK")
             self.assertTrue(termios.tcgetattr(slave)[3] & termios.ECHO)
             echo = b""
             while select.select([master], [], [], 0)[0]:
                 echo += os.read(master, 4096)
-            self.assertNotIn(b"demo123", echo)
+            self.assertNotIn(b"test123", echo)
             # SIGINT during another password prompt must restore terminal echo.
-            os.write(master, b"login\ndemo_seller\n")
+            os.write(master, b"login\nuser1\n")
             terminal.expect("password: ")
             deadline = time.monotonic() + 1
             while termios.tcgetattr(slave)[3] & termios.ECHO:
@@ -246,7 +246,7 @@ class StageOneTests(unittest.TestCase):
             terminal.expect("BYE")
             self.assertEqual(terminal.process.wait(timeout=2), 0)
             self.assertTrue(termios.tcgetattr(slave)[3] & termios.ECHO)
-            self.assertNotIn(b"demo123", terminal.history)
+            self.assertNotIn(b"test123", terminal.history)
         finally:
             if terminal.process.poll() is None:
                 terminal.process.kill()
@@ -275,10 +275,10 @@ class StageOneTests(unittest.TestCase):
         peer = self.peer(proxy)
         self.stack.callback(release.set)
         slow = self.client(peer.port)
-        slow.send("login\ndemo_seller\ndemo123\n")
+        slow.send("login\nuser1\ntest123\n")
         self.assertTrue(partial.wait(2))
         other = self.client()
-        self.assertIn("LOGIN_OK", other.login("demo_buyer1"))
+        self.assertIn("LOGIN_OK", other.login("user2"))
         release.set()
         slow.expect("LOGIN_OK")
         slow.quit(); other.quit()
@@ -289,13 +289,13 @@ class StageOneTests(unittest.TestCase):
             self.assertEqual(connection.recv(1), b"")
         peer = self.peer(silent)
         client = self.client(peer.port, 150)
-        client.send("login\ndemo_seller\ndemo123\n")
+        client.send("login\nuser1\ntest123\n")
         client.expect("ERROR timeout")
         self.assertEqual(client.process.wait(timeout=2), 1)
 
     def test_idle_server_disconnect(self):
         client = self.client()
-        self.assertIn("LOGIN_OK", client.login("demo_seller"))
+        self.assertIn("LOGIN_OK", client.login("user1"))
         self.server.stop_child()
         client.expect("ERROR disconnected")
         self.assertEqual(client.process.wait(timeout=2), 1)
@@ -306,7 +306,7 @@ class StageOneTests(unittest.TestCase):
             connection.sendall(success(rid)[:19])
         peer = self.peer(truncated)
         client = self.client(peer.port)
-        client.send("login\ndemo_seller\ndemo123\n")
+        client.send("login\nuser1\ntest123\n")
         client.expect("ERROR truncated frame")
         self.assertEqual(client.process.wait(timeout=2), 1)
 
@@ -327,7 +327,7 @@ class StageOneTests(unittest.TestCase):
                     connection.sendall(reply(rid))
                 peer = self.peer(invalid)
                 client = self.client(peer.port)
-                client.send("login\ndemo_seller\ndemo123\n")
+                client.send("login\nuser1\ntest123\n")
                 client.expect("ERROR protocol error")
                 self.assertEqual(client.process.wait(timeout=2), 1)
 

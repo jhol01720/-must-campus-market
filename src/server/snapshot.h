@@ -2,7 +2,7 @@
 #define MCM_SNAPSHOT_H
 #include "market_store.h"
 #define SNAPSHOT_HEADER_SIZE 48u
-#define SNAPSHOT_MAX_SIZE (48u + 336u*MCM_MAX_ITEMS + 24u*MCM_MAX_OFFERS + 28u*MCM_MAX_TRADES)
+#define SNAPSHOT_MAX_SIZE (48u + 336u*MCM_MAX_ITEMS + 24u*MCM_MAX_OFFERS + 28u*MCM_MAX_TRADES + MCM_EXTENSION_MAX)
 /* Owned allocation returned only on success; failures leave all outputs intact.
  * errno is EINVAL for malformed state/wire, otherwise the underlying I/O error.
  * Inputs and outputs must be non-NULL and disjoint. */

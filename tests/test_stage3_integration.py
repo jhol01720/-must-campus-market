@@ -98,14 +98,14 @@ class Integration(unittest.TestCase):
     def client(self,server,stack,name):
         client=h.Client(server.port,3000);stack.callback(client.close);client.expect(r'mcm> ')
         for _ in range(50):
-            output=self.command(client,'login\n'+name+'\ndemo123')
+            output=self.command(client,'login\n'+name+'\ntest123')
             if 'LOGIN_OK' in output:return client
             self.assertIn('code=1003',output)
             time.sleep(.01)
         self.fail('old login was not released')
 
     def peers(self,server,stack):
-        return tuple(self.client(server,stack,name) for name in ('demo_seller','demo_buyer1','demo_buyer2'))
+        return tuple(self.client(server,stack,name) for name in ('user1','user2','user3'))
 
     def post(self,seller,status='POST_OK'):
         return self.command(seller,'post\n二手显示器\n九成新\n88',status)
@@ -131,7 +131,7 @@ class Integration(unittest.TestCase):
                 self.command(s,'confirm 1','seller_confirmed=1 buyer_confirmed=0')
                 self.command(s,'confirm 1','seller_confirmed=1 buyer_confirmed=0');listener.silent()
                 buyer.quit()
-                buyer=self.client(server,clients,'demo_buyer1')
+                buyer=self.client(server,clients,'user2')
                 self.command(buyer,'trades','trade_id=1','seller_confirmed=1 buyer_confirmed=0')
                 for client in (s,buyer,c):client.quit()
             listener.silent()

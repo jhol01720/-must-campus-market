@@ -36,7 +36,7 @@ class MockChecks(unittest.TestCase):
         return header + body
 
     def login(self):
-        response = self.send(1, 1, text_wire('demo_seller', 16) + text_wire('demo123', 32))
+        response = self.send(1, 1, text_wire('user1', 16) + text_wire('test123', 32))
         self.assertEqual(response[5:8], b'\1\0\1')
 
     def code(self, response):

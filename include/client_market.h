@@ -52,6 +52,10 @@ mcm_client_result mcm_client_make_offer(mcm_market_client *c,
     const mcm_make_offer_request *request, mcm_offer *out);
 mcm_client_result mcm_client_accept_offer(mcm_market_client *c,
     const mcm_offer_id_request *request, mcm_trade *out);
+mcm_client_result mcm_client_agree_at_price(mcm_market_client *c,
+    const mcm_offer_id_request *query, uint32_t price_cents, mcm_offer *out);
+mcm_client_result mcm_client_agree_offer(mcm_market_client *c,
+    const mcm_offer_id_request *request, mcm_offer *out);
 mcm_client_result mcm_client_reject_offer(mcm_market_client *c,
     const mcm_offer_id_request *request, mcm_offer *out);
 mcm_client_result mcm_client_confirm_trade(mcm_market_client *c,

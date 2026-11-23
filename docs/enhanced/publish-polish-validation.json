@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-22",
+  "backup": "../backups/mcm-before-publish-polish-20261122-010122",
+  "backup_files_verified": 890,
+  "build": "passed: TypeScript + Vite",
+  "tests": "4 existing Vitest tests passed",
+  "responsive_widths_checked": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "horizontal_overflow": false,
+  "passed": [
+    "login",
+    "two original illustrations uploaded",
+    "cover order switched",
+    "photos removed, including last photo; submit remains enabled",
+    "manual fields retained",
+    "assist notice collapsed and restored",
+    "keyboard focus glint opacity 1; no looping animation",
+    "all four original listing images loaded"
+  ],
+  "console_errors": [],
+  "console_warnings": [],
+  "default_business_data_unchanged": true,
+  "original_illustrations_unchanged": true,
+  "font_families_unchanged": true,
+  "publish_logic_unchanged": true,
+  "demo_plan_unchanged": true,
+  "new_dependencies": [],
+  "full_plan": {
+    "version": "2.1",
+    "path": "../MUST Campus Market 完整版（期末交付）.docx",
+    "pages_reviewed": 12,
+    "new_task": "E09: B, final delivery only",
+    "new_acceptance": "T13",
+    "estimated_final_additional_hours": "10–16"
+  },
+  "integrity": {
+    "original": {
+      "checked": 569,
+      "modified": [],
+      "removed": [],
+      "added": []
+    },
+    "deliverables": {
+      "checked": 441,
+      "modified": [],
+      "removed": [],
+      "added": []
+    },
+    "source": {
+      "checked": 890,
+      "modified": [
+        "docs/enhanced/README.md",
+        "web/dist/index.html",
+        "web/src/Publish.tsx",
+        "web/src/style.css"
+      ],
+      "removed": [
+        "web/dist/assets/PhotoViewer-8DnegjEW.js",
+        "web/dist/assets/index-BOHEQOyM.js",
+        "web/dist/assets/index-DeB2w9hc.css"
+      ],
+      "added": [
+        "data/runtime/publish-polish-preview-20261122-010122/logs/c-server.log",
+        "data/runtime/publish-polish-preview-20261122-010122/logs/gateway.log",
+        "data/runtime/publish-polish-preview-20261122-010122/market.snapshot",
+        "data/runtime/publish-polish-preview-20261122-010122/media/01607493845eb57bb2a845826754177c.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/01607493845eb57bb2a845826754177c.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/0f0f5cb1b476bc58502d31bb9642efb0.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/0f0f5cb1b476bc58502d31bb9642efb0.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/262ea6645e497feaddbf7051f563d9cd.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/262ea6645e497feaddbf7051f563d9cd.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/467bcc91f51e1af2f9f156afb77fee69.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/467bcc91f51e1af2f9f156afb77fee69.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/91fc0a57c1486b0b61332b902068dec9.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/91fc0a57c1486b0b61332b902068dec9.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/a2281a4482254960077bceeb1a70a3f2.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/a2281a4482254960077bceeb1a70a3f2.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/b478233a0eaf190dcc66f6c8d0617580.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/b478233a0eaf190dcc66f6c8d0617580.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/b9218203930f54afc4909801a9c7c83a.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/b9218203930f54afc4909801a9c7c83a.json",
+        "data/runtime/publish-polish-preview-20261122-010122/media/db1fc931edeb4f630d6d82e1eee9891e.jpg",
+        "data/runtime/publish-polish-preview-20261122-010122/media/db1fc931edeb4f630d6d82e1eee9891e.json",
+        "docs/enhanced/publish-polish.md",
+        "docs/enhanced/screenshots/publish-polish/market-desktop.jpg",
+        "docs/enhanced/screenshots/publish-polish/market-mobile.jpg",
+        "docs/enhanced/screenshots/publish-polish/publish-desktop.jpg",
+        "docs/enhanced/screenshots/publish-polish/publish-mobile.jpg",
+        "web/dist/assets/PhotoViewer-CJR7bLBA.js",
+        "web/dist/assets/index-B-4GfdXh.js",
+        "web/dist/assets/index-DeAOnrOR.css"
+      ]
+    }
+  },
+  "preview_process": "stopped after validation",
+  "preview_ai": "disabled for layout and manual fallback checks only; default configuration unchanged",
+  "screenshots": [
+    "screenshots/publish-polish/market-desktop.jpg",
+    "screenshots/publish-polish/publish-desktop.jpg",
+    "screenshots/publish-polish/market-mobile.jpg",
+    "screenshots/publish-polish/publish-mobile.jpg"
+  ],
+  "limits": [
+    "No new product or offer submitted during these visual checks.",
+    "Model inference, C sanitizer, transaction concurrency and A stage-four acceptance not repeated.",
+    "Media upload rule is documented for final delivery, not implemented in Demo."
+  ]
+}

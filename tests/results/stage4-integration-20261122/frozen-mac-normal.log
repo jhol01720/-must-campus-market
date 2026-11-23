@@ -1,0 +1,421 @@
+COMMAND make test-stage4
+python3 scripts/check_local_contract.py
+PASS: 7 golden byte vectors, document hex, and 4 scenario mappings
+PASS: C11 standalone header, include guard, 49 constants, and 3 array sizes
+Scope: review artifacts only; no login, codec implementation, or network tests run.
+PASS: generated C arrays match all 7 repository golden vectors
+./build/tests/test-protocol
+MUST Campus Market — protocol codec tests
+
+==== protocol tests: 198420/198420 passed, 0 failed ====
+./build/tests/test-frame
+PASS frame: every split, byte fragments, coalescing, trailing fragments, header rejection, 4096 boundary
+./build/tests/test-net-io
+PASS net_io: short IO, EINTR/EAGAIN, absolute timeout, partial resume, EOF/truncation, SIGPIPE, framing
+./build/tests/test-session
+PASS session: credentials, duplicate, cleanup, stale cleanup, UINT32_MAX exhaustion
+./build/tests/test-io
+PASS IO: short writes, ring wrap, send/recv EINTR/EAGAIN/EWOULDBLOCK, backpressure, 2000ms drain, EPIPE, half-close cleanup
+PASS business IO: no execution under backpressure, wrapped response/cache replay, committed state survives EPIPE
+python3 src/server/tests/test_network.py ./bin/mcm-server
+test_missing_executable_closes_log (__main__.HarnessTests.test_missing_executable_closes_log) ... ok
+test_startup_exit_closes_log (__main__.HarnessTests.test_startup_exit_closes_log) ... ok
+test_startup_timeout_reaps_unresponsive_child (__main__.HarnessTests.test_startup_timeout_reaps_unresponsive_child) ... ok
+test_all_login_split_points (__main__.NetworkTests.test_all_login_split_points) ... ok
+test_bad_padding_and_fields (__main__.NetworkTests.test_bad_padding_and_fields) ... ok
+test_byte_fragments_and_slow_sender (__main__.NetworkTests.test_byte_fragments_and_slow_sender) ... ok
+test_cache_fifo_stale_and_no_reorder (__main__.NetworkTests.test_cache_fifo_stale_and_no_reorder) ... ok
+test_coalesced_and_trailing_fragment (__main__.NetworkTests.test_coalesced_and_trailing_fragment) ... ok
+test_complete_login_write_half_close (__main__.NetworkTests.test_complete_login_write_half_close) ... ok
+test_conflict_closes_and_releases (__main__.NetworkTests.test_conflict_closes_and_releases) ... ok
+test_connection_limit_preserves_existing_clients (__main__.NetworkTests.test_connection_limit_preserves_existing_clients) ... ok
+test_disconnect_and_reset_relogin (__main__.NetworkTests.test_disconnect_and_reset_relogin) ... ok
+test_duplicate_checks_credentials_and_caches_failure (__main__.NetworkTests.test_duplicate_checks_credentials_and_caches_failure) ... ok
+test_first_arbitrary_id_and_no_wrap (__main__.NetworkTests.test_first_arbitrary_id_and_no_wrap) ... ok
+test_flags_types_and_max_payload (__main__.NetworkTests.test_flags_types_and_max_payload) ... ok
+test_golden_success_replay_and_already_authenticated (__main__.NetworkTests.test_golden_success_replay_and_already_authenticated) ... ok
+test_header_errors_priority_and_close (__main__.NetworkTests.test_header_errors_priority_and_close) ... ok
+test_pipeline_queue_resumes_in_order (__main__.NetworkTests.test_pipeline_queue_resumes_in_order) ... ok
+test_pipeline_write_half_close_drains_responses (__main__.NetworkTests.test_pipeline_write_half_close_drains_responses) ... ok
+test_port_validation (__main__.NetworkTests.test_port_validation) ... ok
+test_slow_reader_does_not_block_others (__main__.NetworkTests.test_slow_reader_does_not_block_others) ... slow-reader: sent=671744 bytes, send-would-block=200, other-login=0.41ms
+ok
+test_three_accounts (__main__.NetworkTests.test_three_accounts) ... ok
+test_truncated_frames_no_session (__main__.NetworkTests.test_truncated_frames_no_session) ... ok
+test_twenty_connections_one_winner (__main__.NetworkTests.test_twenty_connections_one_winner) ... ok
+test_wrong_password_unknown_user_and_retry (__main__.NetworkTests.test_wrong_password_unknown_user_and_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.245s
+
+OK
+python3 tests/test_client.py ./bin/mcm-server ./bin/mcm-client
+test_cli_validation_and_stdin_eof (__main__.StageOneTests.test_cli_validation_and_stdin_eof) ... ok
+test_disconnect_then_relogin (__main__.StageOneTests.test_disconnect_then_relogin) ... ok
+test_idle_server_disconnect (__main__.StageOneTests.test_idle_server_disconnect) ... ok
+test_local_validation_does_not_send_or_advance_id (__main__.StageOneTests.test_local_validation_does_not_send_or_advance_id) ... ok
+test_max_length_crlf_and_terminal_password_echo (__main__.StageOneTests.test_max_length_crlf_and_terminal_password_echo) ... ok
+test_rejects_mismatched_or_invalid_responses (__main__.StageOneTests.test_rejects_mismatched_or_invalid_responses) ... ok
+test_slow_fragmented_c_request_does_not_block_other_client (__main__.StageOneTests.test_slow_fragmented_c_request_does_not_block_other_client) ... ok
+test_three_real_c_clients_and_duplicate (__main__.StageOneTests.test_three_real_c_clients_and_duplicate) ... ok
+test_timeout (__main__.StageOneTests.test_timeout) ... ok
+test_truncated_response (__main__.StageOneTests.test_truncated_response) ... ok
+test_wrong_password_retry_already_authenticated (__main__.StageOneTests.test_wrong_password_retry_already_authenticated) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.448s
+
+OK
+./build/tests/test-market-protocol
+market codec unit checks passed
+python3 tests/test_market_vectors.py ./build/tests/test-market-protocol
+market codec vectors and boundaries: 223/223 passed (30 original golden vectors)
+python3 tests/test_client_market.py ./build/tests/client-market-probe ./bin/mcm-client
+API flow passed: 8 operations, 3 C peers, pagination, permissions, reject/accept, reconnect, both confirms
+client API/mock checks: 61/61 passed; A stage-2 CLI implementation is separate
+python3 tests/test_stage2_mock.py
+test_conflicting_id_closes (__main__.MockChecks.test_conflicting_id_closes) ... ok
+test_exact_full_final_page_has_zero_cursor (__main__.MockChecks.test_exact_full_final_page_has_zero_cursor) ... ok
+test_expired_id_is_not_executed (__main__.MockChecks.test_expired_id_is_not_executed) ... ok
+test_format_before_login_and_error_replay (__main__.MockChecks.test_format_before_login_and_error_replay) ... ok
+test_full_page_cache_keeps_old_snapshot (__main__.MockChecks.test_full_page_cache_keeps_old_snapshot) ... ok
+test_post_replay_does_not_create_twice (__main__.MockChecks.test_post_replay_does_not_create_twice) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.070s
+
+OK
+./build/tests/test-market-store
+PASS store: failed response preparation is atomic; broken associations return 9999
+PASS store: actual 1024/8192/1024 capacities, terminal records retained, UINT32_MAX without wrap
+PASS market store: 1667786 assertions
+python3 tests/test_stage2_server.py ./bin/mcm-server ./build/tests/client-market-probe
+test_authenticated_invalid_fields_are_recoverable (__main__.BusinessTests.test_authenticated_invalid_fields_are_recoverable) ... ok
+test_cached_unauthorized_then_login_fifo_and_conflict (__main__.BusinessTests.test_cached_unauthorized_then_login_fifo_and_conflict) ... ok
+test_cached_writes_pages_errors_and_current_state (__main__.BusinessTests.test_cached_writes_pages_errors_and_current_state) ... ok
+test_disconnect_relogin_preserves_business_and_resets_cache (__main__.BusinessTests.test_disconnect_relogin_preserves_business_and_resets_cache) ... ok
+test_format_before_auth_all_eight_operations (__main__.BusinessTests.test_format_before_auth_all_eight_operations) ... ok
+test_fragmented_chinese_frames_and_half_close_draining (__main__.BusinessTests.test_fragmented_chinese_frames_and_half_close_draining) ... ok
+test_full_state_machine_permissions_and_retries (__main__.BusinessTests.test_full_state_machine_permissions_and_retries) ... ok
+test_item_capacity_returns_wire_2006_without_overwrite (__main__.BusinessTests.test_item_capacity_returns_wire_2006_without_overwrite) ... ok
+test_items_pagination_and_live_filtering (__main__.BusinessTests.test_items_pagination_and_live_filtering) ... ok
+test_offers_pagination_scopes_and_state_filters (__main__.BusinessTests.test_offers_pagination_scopes_and_state_filters) ... ok
+test_pipeline_two_accepts_creates_exactly_one_trade (__main__.BusinessTests.test_pipeline_two_accepts_creates_exactly_one_trade) ... ok
+test_real_c_api_flow_against_production_server (__main__.BusinessTests.test_real_c_api_flow_against_production_server) ... ok
+test_slow_reader_large_pages_queue_wrap_and_fairness (__main__.BusinessTests.test_slow_reader_large_pages_queue_wrap_and_fairness) ... ok
+test_trades_pagination_roles_privacy_and_filters (__main__.BusinessTests.test_trades_pagination_roles_privacy_and_filters) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.216s
+
+OK
+python3 tests/test_stage2_integration.py ./bin/mcm-server ./bin/mcm-client
+test_business_faults_exit_and_query_without_replaying (__main__.IntegrationTests.test_business_faults_exit_and_query_without_replaying) ... ok
+test_full_flow_three_simultaneous_cli_processes (__main__.IntegrationTests.test_full_flow_three_simultaneous_cli_processes) ... ok
+test_inputs_prices_utf8_and_original_commands (__main__.IntegrationTests.test_inputs_prices_utf8_and_original_commands) ... ok
+test_large_item_page_fragmented_through_real_cli (__main__.IntegrationTests.test_large_item_page_fragmented_through_real_cli) ... ok
+test_next_page_preserves_roles_scopes_limits_and_states (__main__.IntegrationTests.test_next_page_preserves_roles_scopes_limits_and_states) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.308s
+
+OK
+./build/tests/test-net-io-fortify
+PASS net_io: short IO, EINTR/EAGAIN, absolute timeout, partial resume, EOF/truncation, SIGPIPE, framing
+./build/tests/test-io-fortify
+PASS IO: short writes, ring wrap, send/recv EINTR/EAGAIN/EWOULDBLOCK, backpressure, 2000ms drain, EPIPE, half-close cleanup
+PASS business IO: no execution under backpressure, wrapped response/cache replay, committed state survives EPIPE
+python3 tests/test_stage2_cli.py ./bin/mcm-client
+A stage-2 CLI acceptance passed: 8 commands, 3 accounts, pagination, states, errors and reconnect
+./build/tests/test-udp-event
+PASS UDP codec: lengths, CRC, fields, UTF-8, atomic outputs, overlap, ports
+python3 tests/test_stage3_tools.py ./build/tests/test-udp-event
+PASS UDP tools: 25 independent C/Python vectors; actual loopback sender; invalid CLI
+Dependency self-check only; A listener, LAN broadcast and cross-machine tests are not certified.
+python3 tests/test_udp_listener.py ./bin/mcm-udp-listener
+PASS A listener: parameters, bind conflict, defaults, 25 fixtures, recovery, order, idle signals and rebind (loopback only)
+python3 tests/test_udp_listener_faults.py ./build/tests/udp-listener-faults
+PASS sigaction1
+PASS sigaction2
+PASS socket
+PASS getfl
+PASS setfl
+PASS poll
+PASS nval
+PASS pollerr
+PASS hup
+PASS recv
+PASS spurious
+PASS signal_gap
+PASS idle
+PASS eintr
+PASS 14 listener syscall/stop/cleanup checks
+./build/tests/test-snapshot
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=16: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=32: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=34: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=33: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=16: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=32: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=34: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=33: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=16: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=32: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=34: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=33: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=16: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=32: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=34: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=33: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=16: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=32: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=34: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=33: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+ERROR snapshot save path=/tmp/mcm-snapshot-aFmrIn/state request=1 type=35: Input/output error
+PASS snapshot codec: empty, UTF-8/field/capacity bounds, canonical roundtrip, every truncation, CRC/header/IDs/relationships, unchanged outputs
+PASS snapshot rollback: 5 faults x 6 writes, whole store and outputs unchanged, old file reload, recovery, no temporary leaks
+python3 tests/test_stage3_server.py ./bin/mcm-server ./build/tests/server-persistence-fault
+test_arguments_paths_corruption_permissions_and_read_error (__main__.Stage3.test_arguments_paths_corruption_permissions_and_read_error) ... ok
+test_disconnect_after_commit_before_reading_reply (__main__.Stage3.test_disconnect_after_commit_before_reading_reply) ... ok
+test_fault_matrix_tcp_disk_memory_udp_and_recovery (__main__.Stage3.test_fault_matrix_tcp_disk_memory_udp_and_recovery) ... ok
+test_no_udp_send_failure_absent_receiver_and_production_no_fault_switch (__main__.Stage3.test_no_udp_send_failure_absent_receiver_and_production_no_fault_switch) ... ok
+test_noop_retries_do_not_save_or_consume_event (__main__.Stage3.test_noop_retries_do_not_save_or_consume_event) ... ok
+test_recovered_uint32_id_exhaustion (__main__.Stage3.test_recovered_uint32_id_exhaustion) ... ok
+test_restart_every_transition_and_continue_ids (__main__.Stage3.test_restart_every_transition_and_continue_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 9.388s
+
+OK
+python3 tests/test_stage3_integration.py ./bin/mcm-server ./bin/mcm-client ./bin/mcm-udp-listener ./build/tests/server-persistence-fault
+test_real_clients_listener_restart_and_lost_notification (__main__.Integration.test_real_clients_listener_restart_and_lost_notification) ... CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI post => title: description: price: POST_OK item_id=1
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI offer 1 80 => OFFER_OK offer_id=1
+offer_id=1 item_id=1 buyer_id=2 price=80.00 state=PENDING trade_id=0
+mcm>
+CLI offer 1 82 => OFFER_OK offer_id=2
+offer_id=2 item_id=1 buyer_id=3 price=82.00 state=PENDING trade_id=0
+mcm>
+CLI reject 2 => REJECT_OK offer_id=2
+offer_id=2 item_id=1 buyer_id=3 price=82.00 state=REJECTED trade_id=0
+mcm>
+CLI reject 2 => REJECT_OK offer_id=2
+offer_id=2 item_id=1 buyer_id=3 price=82.00 state=REJECTED trade_id=0
+mcm>
+CLI offer 1 83 => OFFER_OK offer_id=3
+offer_id=3 item_id=1 buyer_id=3 price=83.00 state=PENDING trade_id=0
+mcm>
+CLI accept 1 => ACCEPT_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=0 buyer_confirmed=0
+mcm>
+CLI offers sent => OFFERS_OK count=2 next_after_id=0
+offer_id=2 item_id=1 buyer_id=3 price=82.00 state=REJECTED trade_id=0
+offer_id=3 item_id=1 buyer_id=3 price=83.00 state=INVALIDATED trade_id=0
+mcm>
+CLI accept 1 => ACCEPT_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=0 buyer_confirmed=0
+mcm>
+CLI confirm 1 => BUSINESS_ERROR code=2004 message=forbidden
+mcm>
+CLI confirm 1 => CONFIRM_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=1 buyer_confirmed=0
+mcm>
+CLI confirm 1 => CONFIRM_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=1 buyer_confirmed=0
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1004 user_id=2 request_id=1
+mcm>
+CLI trades => TRADES_OK count=1 next_after_id=0
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=1 buyer_confirmed=0
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI trades => TRADES_OK count=1 next_after_id=0
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=1 buyer_confirmed=0
+mcm>
+CLI offers sent => OFFERS_OK count=2 next_after_id=0
+offer_id=2 item_id=1 buyer_id=3 price=82.00 state=REJECTED trade_id=0
+offer_id=3 item_id=1 buyer_id=3 price=83.00 state=INVALIDATED trade_id=0
+mcm>
+CLI confirm 1 => CONFIRM_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=COMPLETED seller_confirmed=1 buyer_confirmed=1
+mcm>
+CLI confirm 1 => CONFIRM_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=COMPLETED seller_confirmed=1 buyer_confirmed=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI trades => TRADES_OK count=1 next_after_id=0
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=COMPLETED seller_confirmed=1 buyer_confirmed=1
+mcm>
+CLI post => title: description: price: POST_OK item_id=2
+item_id=2 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+LISTENER READY bind=127.0.0.1 port=64580
+LISTENER DROP reason=MAGIC
+LISTENER EVENT NEW_ITEM event=1 item=1 trade=0 seller=1 buyer=0 price=88.00 title=二手显示器
+LISTENER EVENT RESERVED event=2 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+LISTENER EVENT COMPLETED event=3 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+LISTENER EVENT NEW_ITEM event=4 item=2 trade=0 seller=1 buyer=0 price=88.00 title=二手显示器
+LISTENER STOP
+CLI post => title: description: price: POST_OK item_id=3
+item_id=3 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI items => ITEMS_OK count=3 next_after_id=0
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=COMPLETED
+item_id=2 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+item_id=3 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI post => title: description: price: POST_OK item_id=4
+item_id=4 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+LISTENER READY bind=127.0.0.1 port=64580
+LISTENER EVENT NEW_ITEM event=6 item=4 trade=0 seller=1 buyer=0 price=88.00 title=二手显示器
+LISTENER STOP
+ok
+test_save_failure_visible_to_real_cli_without_success_event (__main__.Integration.test_save_failure_visible_to_real_cli_without_success_event) ... CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI post => title: description: price: POST_OK item_id=1
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI offer 1 80 => OFFER_OK offer_id=1
+offer_id=1 item_id=1 buyer_id=2 price=80.00 state=PENDING trade_id=0
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI post => title: description: price: BUSINESS_ERROR code=9999 message=snapshot save failed
+mcm>
+CLI items => ITEMS_OK count=1 next_after_id=0
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI post => title: description: price: POST_OK item_id=2
+item_id=2 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+LISTENER READY bind=127.0.0.1 port=60000
+LISTENER EVENT NEW_ITEM event=2 item=2 trade=0 seller=1 buyer=0 price=88.00 title=二手显示器
+LISTENER STOP
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI post => title: description: price: POST_OK item_id=1
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI offer 1 80 => OFFER_OK offer_id=1
+offer_id=1 item_id=1 buyer_id=2 price=80.00 state=PENDING trade_id=0
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI accept 1 => BUSINESS_ERROR code=9999 message=snapshot save failed
+mcm>
+CLI items => ITEMS_OK count=1 next_after_id=0
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI accept 1 => ACCEPT_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=0 buyer_confirmed=0
+mcm>
+LISTENER READY bind=127.0.0.1 port=60708
+LISTENER EVENT RESERVED event=2 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+LISTENER STOP
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI post => title: description: price: POST_OK item_id=1
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=AVAILABLE
+mcm>
+CLI offer 1 80 => OFFER_OK offer_id=1
+offer_id=1 item_id=1 buyer_id=2 price=80.00 state=PENDING trade_id=0
+mcm>
+CLI accept 1 => ACCEPT_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=0 buyer_confirmed=0
+mcm>
+CLI confirm 1 => CONFIRM_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=RESERVED seller_confirmed=1 buyer_confirmed=0
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1001 user_id=1 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1002 user_id=2 request_id=1
+mcm>
+CLI login => student_id: password: LOGIN_OK session_id=1003 user_id=3 request_id=1
+mcm>
+CLI confirm 1 => BUSINESS_ERROR code=9999 message=snapshot save failed
+mcm>
+CLI items => ITEMS_OK count=1 next_after_id=0
+item_id=1 seller_id=1 title=二手显示器 description=九成新 price=88.00 state=RESERVED
+mcm>
+CLI confirm 1 => CONFIRM_OK trade_id=1
+trade_id=1 item_id=1 offer_id=1 seller_id=1 buyer_id=2 price=80.00 state=COMPLETED seller_confirmed=1 buyer_confirmed=1
+mcm>
+LISTENER READY bind=127.0.0.1 port=60978
+LISTENER EVENT COMPLETED event=3 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+LISTENER STOP
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.148s
+
+OK
+python3 tests/test_stage4_starter.py ./build/tests/server-stage4 ./bin/mcm-server
+test_21_authenticated_sessions_and_duplicate_login (__main__.Starter.test_21_authenticated_sessions_and_duplicate_login) ... FIXTURE: 21 authenticated sessions; duplicate login rejected
+ok
+test_extra_accounts_absent_in_production (__main__.Starter.test_extra_accounts_absent_in_production) ... ok
+test_serial_fixture_paging_and_highest_id_restart (__main__.Starter.test_serial_fixture_paging_and_highest_id_restart) ... ok
+test_worker_barrier_results_and_exception_propagation (__main__.Starter.test_worker_barrier_results_and_exception_propagation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.091s
+
+OK
+python3 scripts/stage4_demo.py 
+EVIDENCE /private/tmp/mcm-s4-review-9m_hpi9e/mcm-stage4-A-S4-B1-20261120/tests/results/local/stage4-demo-ok4frp3u
+PASS run-1: 3 real C clients, 3 UDP events, relogin, both confirms, restart
+PASS run-2: 3 real C clients, 3 UDP events, relogin, both confirms, restart
+PASS two consecutive clean-data demos; final states and snapshots identical
+python3 scripts/run_stage4_concurrency.py ./build/tests/server-stage4
+[C01] clients=21 action=concurrent offers expected=20 pending, no sale actual=20 distinct pending offers, available item, 0 trades PASS
+[C02] clients=21 action=accept conflict and replay expected=one reserved trade actual=trade=1, 1 accepted, 19 invalidated, replay identical PASS
+[C03] clients=21 action=concurrent and duplicate confirmation expected=one completed trade actual=trade=1, both bits 1, repeats stable, third party rejected (2004) PASS
+[C04] clients=21 action=relogin and item isolation expected=two isolated trades actual=20 offers across 2 items, 2 isolated trades, restored buyer confirmed PASS
+SUMMARY passed=4/4
+EXIT 0

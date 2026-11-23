@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "runs": 2,
+  "platform": "Linux-6.12.76-linuxkit-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "scope": "IPv4 loopback; three production C clients",
+  "snapshot_sha256": "9c17ae4e234e3aafac5179fca7279082d7977e057433ec7b5d1d05435943887c",
+  "same_final_state": true,
+  "binaries": {
+    "server": "41aa9aecce0ef8c02fe6c84588cd608e5a02e4341d93c7529900a67572947fe6",
+    "client": "4262316a52ce22acc3cf9e588baa4be533879266113ce4d25fe015a1a273d33e",
+    "listener": "c0083db5bdeb81d77aef3d892c49a569b3653a53a4ca04f007638077bb2ca85b"
+  }
+}

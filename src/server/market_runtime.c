@@ -1,5 +1,6 @@
 #include "market_runtime.h"
 #include "snapshot.h"
+#include "enhanced.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -27,6 +28,7 @@ int market_udp_open(market_runtime *r, const char *host, uint16_t port, int broa
 /* Existing record identity, text and amounts are immutable in S2. Compare the
  * fields that can change, never structure padding, when recognizing a retry. */
 static int changed(const market_store *a, const market_store *b) {
+    if (a->enhanced.revision!=b->enhanced.revision) return 1;
     if (a->item_count!=b->item_count || a->offer_count!=b->offer_count || a->trade_count!=b->trade_count ||
         a->last_item_id!=b->last_item_id || a->last_offer_id!=b->last_offer_id ||
         a->last_trade_id!=b->last_trade_id || a->last_event_id!=b->last_event_id) return 1;
@@ -50,7 +52,10 @@ uint16_t market_execute(market_store *s, uint32_t user, const mcm_header *h,
     mcm_udp_event e={0};
     *save_failed=0;
     if (!s->runtime || h->message_type==MCM_MSG_LIST_ITEMS ||
-        h->message_type==MCM_MSG_LIST_OFFERS || h->message_type==MCM_MSG_LIST_TRADES) {
+        h->message_type==MCM_MSG_LIST_OFFERS || h->message_type==MCM_MSG_LIST_TRADES ||
+        h->message_type==MCM_MSG_DEAL_OFFERS || h->message_type==MCM_MSG_DEAL_TRADES ||
+        h->message_type==MCM_MSG_THREAD || h->message_type==MCM_MSG_THREAD_TERMS || h->message_type==MCM_MSG_IMAGE_INFO || h->message_type==MCM_MSG_LIST_ENHANCED ||
+        h->message_type==MCM_MSG_WISH_LIST || h->message_type==MCM_MSG_NOTICE_LIST) {
         status=market_dispatch(s,user,h,payload,response,capacity,size);
         if (!status) *event=e;
         return status;
@@ -63,14 +68,15 @@ uint16_t market_execute(market_store *s, uint32_t user, const mcm_header *h,
     if (candidate->last_event_id!=s->last_event_id) {
         mcm_item item={0};
         mcm_trade trade={0};
-        if (h->message_type==MCM_MSG_POST_ITEM) {
+        if (h->message_type==MCM_MSG_POST_ITEM || h->message_type==MCM_MSG_POST_PHOTOS) {
             (void)mcm_decode_item(reply+MCM_HEADER_SIZE,MCM_ITEM_WIRE_SIZE,&item);
             e.type=MCM_EVENT_NEW_ITEM; e.price_cents=item.price_cents;
         } else {
-            (void)mcm_decode_trade(reply+MCM_HEADER_SIZE,MCM_TRADE_WIRE_SIZE,&trade);
+            if(h->message_type==MCM_MSG_AGREE_OFFER || h->message_type==MCM_MSG_AGREE_PRICE) trade=candidate->trades[candidate->trade_count-1];
+            else (void)mcm_decode_trade(reply+MCM_HEADER_SIZE,MCM_TRADE_WIRE_SIZE,&trade);
             for (size_t i=0;i<candidate->item_count;++i)
                 if (candidate->items[i].item_id==trade.item_id) { item=candidate->items[i]; break; }
-            e.type=h->message_type==MCM_MSG_ACCEPT_OFFER?MCM_EVENT_RESERVED:MCM_EVENT_COMPLETED;
+            e.type=(h->message_type==MCM_MSG_ACCEPT_OFFER || h->message_type==MCM_MSG_AGREE_OFFER || h->message_type==MCM_MSG_AGREE_PRICE)?MCM_EVENT_RESERVED:MCM_EVENT_COMPLETED;
             e.trade_id=trade.trade_id; e.buyer_id=trade.buyer_id; e.price_cents=trade.price_cents;
         }
         e.event_id=candidate->last_event_id; e.item_id=item.item_id; e.seller_id=item.seller_id;

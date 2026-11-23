@@ -1,0 +1,6 @@
+COMMAND ["/private/tmp/mcm-s4-review-9m_hpi9e/mcm-stage4-A-S4-B1-20261120/bin/mcm-udp-listener", "--bind", "127.0.0.1", "--port", "57998"]
+READY bind=127.0.0.1 port=57998
+EVENT NEW_ITEM event=1 item=1 trade=0 seller=1 buyer=0 price=88.00 title=二手显示器
+EVENT RESERVED event=2 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+EVENT COMPLETED event=3 item=1 trade=1 seller=1 buyer=2 price=80.00 title=二手显示器
+STOP

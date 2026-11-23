@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-22",
+  "backup": "../backups/mcm-before-catalogue-20261122-004708",
+  "backup_files_verified": 858,
+  "build": "passed: TypeScript + Vite",
+  "data_directory": "data/runtime/catalogue-preview-20261122-004708",
+  "preview_ai": "disabled for visual checks only; default configuration unchanged",
+  "responsive_widths_checked": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "horizontal_overflow": false,
+  "passed": [
+    "login",
+    "search and clear search",
+    "keyboard open detail and Escape close",
+    "image lightbox open and close",
+    "all four original product images loaded",
+    "title and price fit at phone/tablet widths"
+  ],
+  "console_errors": [],
+  "console_warnings": [],
+  "default_business_data_unchanged": true,
+  "original_illustrations_unchanged": true,
+  "new_dependencies": [],
+  "integrity": {
+    "original": {
+      "checked": 569,
+      "modified": [],
+      "removed": [],
+      "added": []
+    },
+    "deliverables": {
+      "checked": 441,
+      "modified": [],
+      "removed": [],
+      "added": []
+    },
+    "source": {
+      "checked": 858,
+      "modified": [
+        "web/dist/index.html",
+        "web/src/App.tsx",
+        "web/src/style.css",
+        "docs/enhanced/ui-reference-proposal-20261122.md",
+        "docs/enhanced/sage-palette.md",
+        "docs/enhanced/README.md"
+      ],
+      "removed": [
+        "web/dist/assets/PhotoViewer-CU-3k_tf.js",
+        "web/dist/assets/index-Cb-DQaAi.js",
+        "web/dist/assets/index-ym_H0i8s.css"
+      ],
+      "added": [
+        "data/runtime/catalogue-preview-20261122-004708/logs/c-server.log",
+        "data/runtime/catalogue-preview-20261122-004708/logs/gateway.log",
+        "data/runtime/catalogue-preview-20261122-004708/market.snapshot",
+        "data/runtime/catalogue-preview-20261122-004708/media/01607493845eb57bb2a845826754177c.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/01607493845eb57bb2a845826754177c.json",
+        "data/runtime/catalogue-preview-20261122-004708/media/0f0f5cb1b476bc58502d31bb9642efb0.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/0f0f5cb1b476bc58502d31bb9642efb0.json",
+        "data/runtime/catalogue-preview-20261122-004708/media/262ea6645e497feaddbf7051f563d9cd.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/262ea6645e497feaddbf7051f563d9cd.json",
+        "data/runtime/catalogue-preview-20261122-004708/media/91fc0a57c1486b0b61332b902068dec9.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/91fc0a57c1486b0b61332b902068dec9.json",
+        "data/runtime/catalogue-preview-20261122-004708/media/a2281a4482254960077bceeb1a70a3f2.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/a2281a4482254960077bceeb1a70a3f2.json",
+        "data/runtime/catalogue-preview-20261122-004708/media/b478233a0eaf190dcc66f6c8d0617580.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/b478233a0eaf190dcc66f6c8d0617580.json",
+        "data/runtime/catalogue-preview-20261122-004708/media/b9218203930f54afc4909801a9c7c83a.jpg",
+        "data/runtime/catalogue-preview-20261122-004708/media/b9218203930f54afc4909801a9c7c83a.json",
+        "docs/enhanced/catalogue-layout.md",
+        "docs/enhanced/screenshots/catalogue-layout/market-desktop.jpg",
+        "docs/enhanced/screenshots/catalogue-layout/market-mobile.jpg",
+        "web/dist/assets/PhotoViewer-8DnegjEW.js",
+        "web/dist/assets/index-BOHEQOyM.js",
+        "web/dist/assets/index-DeB2w9hc.css"
+      ]
+    }
+  },
+  "preview_process": "stopped after validation",
+  "screenshots": [
+    "screenshots/catalogue-layout/market-desktop.jpg",
+    "screenshots/catalogue-layout/market-mobile.jpg"
+  ],
+  "limits": [
+    "Visual layout change only; no new publish/offer action in preview.",
+    "AI/publishing regression, C sanitizer and A stage-four acceptance not repeated."
+  ]
+}

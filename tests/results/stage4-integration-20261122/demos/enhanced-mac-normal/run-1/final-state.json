@@ -1,0 +1,49 @@
+{
+  "last_ids": [
+    1,
+    2,
+    1
+  ],
+  "last_event_id": 3,
+  "items": [
+    {
+      "item_id": 1,
+      "seller_id": 1,
+      "price_cents": 8800,
+      "state": 3,
+      "title": "二手显示器",
+      "description": "九成新"
+    }
+  ],
+  "offers": [
+    {
+      "offer_id": 1,
+      "item_id": 1,
+      "buyer_id": 2,
+      "price_cents": 8000,
+      "trade_id": 1,
+      "state": 2
+    },
+    {
+      "offer_id": 2,
+      "item_id": 1,
+      "buyer_id": 3,
+      "price_cents": 8200,
+      "trade_id": 0,
+      "state": 3
+    }
+  ],
+  "trades": [
+    {
+      "trade_id": 1,
+      "item_id": 1,
+      "offer_id": 1,
+      "seller_id": 1,
+      "buyer_id": 2,
+      "price_cents": 8000,
+      "state": 3,
+      "seller_confirmed": 1,
+      "buyer_confirmed": 1
+    }
+  ]
+}

@@ -103,7 +103,7 @@ int main(void)
     conn = connection_create(-1);
     assert(conn != NULL);
     {
-        const mcm_login_request request = {"demo_seller", "demo123"};
+        const mcm_login_request request = {"user1", "test123"};
         assert(session_login(&store, &conn->session, &request) == 0);
     }
     conn->tx[0] = 42;
@@ -124,7 +124,7 @@ int main(void)
     conn = connection_create(-1);
     assert(conn != NULL);
     {
-        const mcm_login_request login = {"demo_seller", "demo123"};
+        const mcm_login_request login = {"user1", "test123"};
         const mcm_post_item_request post = {"book", "", 99};
         assert(session_login(&store, &conn->session, &login) == 0);
         header.message_type = MCM_MSG_POST_ITEM;

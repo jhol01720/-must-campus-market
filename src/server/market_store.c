@@ -1,4 +1,5 @@
 #include "market_store.h"
+#include "enhanced.h"
 
 #include <stdbool.h>
 #include <string.h>
@@ -29,7 +30,8 @@ static bool linked_trade(const mcm_item *item, const mcm_offer *offer,
         offer->item_id == item->item_id && offer->trade_id == trade->trade_id &&
         offer->state == MCM_OFFER_ACCEPTED &&
         trade->seller_id == item->seller_id && trade->buyer_id == offer->buyer_id &&
-        trade->price_cents == offer->price_cents && item->state == trade->state;
+        trade->price_cents == offer->price_cents &&
+        (trade->state == MCM_TRADE_CANCELLED || item->state == trade->state);
 }
 
 uint16_t market_dispatch(market_store *s, uint32_t user_id,
@@ -64,7 +66,13 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         return MCM_STATUS_INTERNAL_ERROR;
     if (mcm_validate_header(header) != MCM_CODEC_OK || header->flags != MCM_FLAGS_REQUEST)
         return MCM_STATUS_INVALID_MESSAGE;
-    switch (header->message_type) {
+    if (enhanced_type(header->message_type))
+        return enhanced_dispatch(s,user_id,header,payload,response,capacity,size);
+    uint8_t type=header->message_type;
+    bool extended_list=type==MCM_MSG_DEAL_OFFERS || type==MCM_MSG_DEAL_TRADES;
+    if (type==MCM_MSG_DEAL_OFFERS) type=MCM_MSG_LIST_OFFERS;
+    if (type==MCM_MSG_DEAL_TRADES) type=MCM_MSG_LIST_TRADES;
+    switch (type) {
     case MCM_MSG_POST_ITEM:
         result = mcm_decode_post_item_request(payload, header->payload_length, &request.post); break;
     case MCM_MSG_LIST_ITEMS:
@@ -89,7 +97,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
 
     /* Prepare local replacements only. Nothing below writes to the store until
      * the whole response has been encoded and checked against caller capacity. */
-    switch (header->message_type) {
+    switch (type) {
     case MCM_MSG_POST_ITEM:
         if (s->item_count >= MCM_MAX_ITEMS || s->last_item_id == UINT32_MAX)
             return MCM_STATUS_RESOURCE_LIMIT;
@@ -106,7 +114,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
     case MCM_MSG_LIST_ITEMS:
         for (i = 0; i < s->item_count; ++i) {
             const mcm_item *p = &s->items[i];
-            if (p->item_id <= request.items.after_id ||
+            if (p->state == MCM_ITEM_OFF_SHELF || p->item_id <= request.items.after_id ||
                 (request.items.state_filter && p->state != request.items.state_filter))
                 continue;
             if (page.items.count == request.items.limit) {
@@ -123,7 +131,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         if (p->state != MCM_ITEM_AVAILABLE) return MCM_STATUS_ITEM_NOT_AVAILABLE;
         for (i = 0; i < s->offer_count; ++i) {
             const mcm_offer *o = &s->offers[i];
-            if (o->item_id == p->item_id && o->buyer_id == user_id && o->state == MCM_OFFER_PENDING)
+            if (o->item_id == p->item_id && o->buyer_id == user_id && (o->state == MCM_OFFER_PENDING || o->state == MCM_OFFER_INQUIRY))
                 return MCM_STATUS_CONFLICT;
         }
         if (s->offer_count >= MCM_MAX_OFFERS || s->last_offer_id == UINT32_MAX)
@@ -157,11 +165,14 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         if (o->state == MCM_OFFER_ACCEPTED) {
             mcm_trade *t = find_trade(s, o->trade_id);
             if (!linked_trade(p, o, t)) return MCM_STATUS_INTERNAL_ERROR;
+            if (t->state == MCM_TRADE_CANCELLED) return MCM_STATUS_INVALID_STATE;
             trade = *t;
             break;
         }
         if (p->state != MCM_ITEM_AVAILABLE) return MCM_STATUS_ITEM_NOT_AVAILABLE;
         if (o->state != MCM_OFFER_PENDING) return MCM_STATUS_INVALID_STATE;
+        uint8_t agreement = s->enhanced.agreements[o - s->offers];
+        if (agreement && agreement != MCM_BOTH_AGREE) return MCM_STATUS_INVALID_STATE;
         if (s->trade_count >= MCM_MAX_TRADES || s->last_trade_id == UINT32_MAX)
             return MCM_STATUS_RESOURCE_LIMIT;
         trade.trade_id = s->last_trade_id + 1;
@@ -188,11 +199,17 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         mcm_offer *o;
         if (t == NULL) return MCM_STATUS_NOT_FOUND;
         if (t->seller_id != user_id && t->buyer_id != user_id) return MCM_STATUS_FORBIDDEN;
+        if (t->state == MCM_TRADE_CANCELLED) return MCM_STATUS_INVALID_STATE;
         p = find_item(s, t->item_id);
         o = find_offer(s, t->offer_id);
         if (!linked_trade(p, o, t)) return MCM_STATUS_INTERNAL_ERROR;
         trade = *t;
-        if (user_id == t->seller_id) trade.seller_confirmed = 1;
+        uint8_t agreement = s->enhanced.agreements[o - s->offers];
+        if (agreement) {
+            if (user_id != t->buyer_id) return MCM_STATUS_FORBIDDEN;
+            if (agreement != MCM_BOTH_AGREE) return MCM_STATUS_INVALID_STATE;
+            trade.seller_confirmed = trade.buyer_confirmed = 1;
+        } else if (user_id == t->seller_id) trade.seller_confirmed = 1;
         else trade.buyer_confirmed = 1;
         if (trade.seller_confirmed && trade.buyer_confirmed) trade.state = MCM_TRADE_COMPLETED;
         if (trade.seller_confirmed == t->seller_confirmed &&
@@ -214,6 +231,11 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         for (i = 0; i < s->offer_count; ++i) {
             const mcm_offer *o = &s->offers[i];
             const mcm_item *p;
+            if (!extended_list && !o->price_cents) continue;
+            if (!extended_list && o->trade_id) {
+                const mcm_trade *linked=find_trade(s,o->trade_id);
+                if (linked && linked->state==MCM_TRADE_CANCELLED) continue;
+            }
             if (o->offer_id <= q->after_id || (q->item_id && o->item_id != q->item_id) ||
                 (q->state_filter && o->state != q->state_filter)) continue;
             p = find_item(s, o->item_id);
@@ -232,6 +254,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         if (q->item_id != 0 && find_item(s, q->item_id) == NULL) return MCM_STATUS_NOT_FOUND;
         for (i = 0; i < s->trade_count; ++i) {
             const mcm_trade *t = &s->trades[i];
+            if (!extended_list && t->state==MCM_TRADE_CANCELLED) continue;
             if (t->trade_id <= q->after_id || (q->item_id && t->item_id != q->item_id) ||
                 (q->state_filter && t->state != q->state_filter)) continue;
             if ((t->seller_id != user_id && t->buyer_id != user_id) ||
@@ -250,7 +273,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
     default: return MCM_STATUS_INVALID_MESSAGE;
     }
 
-    switch (header->message_type) {
+    switch (type) {
     case MCM_MSG_POST_ITEM:
         payload_size = MCM_ITEM_WIRE_SIZE;
         result = mcm_encode_item(&item, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE); break;
@@ -265,9 +288,9 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
     case MCM_MSG_LIST_ITEMS:
         result = mcm_encode_item_page(&page.items, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
     case MCM_MSG_LIST_OFFERS:
-        result = mcm_encode_offer_page(&page.offers, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
+        result = (extended_list ? mcm_encode_ext_offer_page : mcm_encode_offer_page)(&page.offers, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
     case MCM_MSG_LIST_TRADES:
-        result = mcm_encode_trade_page(&page.trades, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
+        result = (extended_list ? mcm_encode_ext_trade_page : mcm_encode_trade_page)(&page.trades, frame + MCM_HEADER_SIZE, MCM_MAX_PAYLOAD_SIZE, &payload_size); break;
     default: return MCM_STATUS_INVALID_MESSAGE;
     }
     if (result != MCM_CODEC_OK || capacity < MCM_HEADER_SIZE + payload_size)
@@ -279,6 +302,11 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         return MCM_STATUS_INTERNAL_ERROR;
 
     if (event && s->last_event_id == UINT32_MAX) return MCM_STATUS_RESOURCE_LIMIT;
+
+    if (add_item) {
+        uint16_t matched=enhanced_match(s,&item);
+        if (matched) return matched;
+    }
 
     /* No fallible operations, allocations or I/O after this commit point. */
     if (event) ++s->last_event_id;
@@ -292,7 +320,7 @@ uint16_t market_dispatch(market_store *s, uint32_t user_id,
         s->last_trade_id = trade.trade_id;
         for (i = 0; i < s->offer_count; ++i) {
             mcm_offer *o = &s->offers[i];
-            if (o->item_id == item.item_id && o->state == MCM_OFFER_PENDING)
+            if (o->item_id == item.item_id && (o->state == MCM_OFFER_PENDING || o->state == MCM_OFFER_INQUIRY))
                 o->state = MCM_OFFER_INVALIDATED;
         }
     }

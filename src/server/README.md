@@ -69,9 +69,9 @@ make integration            # 自动启动正式服务器，使用 Python 协议
 
 | student_id | password | user_id |
 |---|---|---:|
-| demo_seller | demo123 | 1 |
-| demo_buyer1 | demo123 | 2 |
-| demo_buyer2 | demo123 | 3 |
+| user1 | test123 | 1 |
+| user2 | test123 | 2 |
+| user3 | test123 | 3 |
 
 seller 与黄金样例一致；两个 buyer 是固定测试账号，当前不读取账号文件。首次成功 session_id=1001，之后递增至 UINT32_MAX；耗尽返回 9999，不回绕或复用。断开只清除在线绑定和请求缓存，不清除商品、报价或交易；没有磁盘持久化。
 

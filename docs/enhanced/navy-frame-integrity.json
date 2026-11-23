@@ -1,0 +1,27 @@
+{
+  "original": {
+    "checked": 569,
+    "changed": []
+  },
+  "deliverables": {
+    "checked": 441,
+    "changed": []
+  },
+  "source": {
+    "checked": 821,
+    "changed": [
+      "docs/enhanced/README.md",
+      "web/dist/assets/index-DhspjBx5.css",
+      "web/dist/assets/index-qCmALQiT.js",
+      "web/dist/index.html",
+      "web/index.html",
+      "web/package-lock.json",
+      "web/package.json",
+      "web/src/App.tsx",
+      "web/src/HandMarked.tsx",
+      "web/src/Publish.tsx",
+      "web/src/style.css",
+      "web/tsconfig.tsbuildinfo"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "runs": 2,
+  "platform": "macOS-14.6.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.0",
+  "scope": "IPv4 loopback; three production C clients",
+  "snapshot_sha256": "9c17ae4e234e3aafac5179fca7279082d7977e057433ec7b5d1d05435943887c",
+  "same_final_state": true,
+  "binaries": {
+    "server": "ffe508c378910eec75d7b5a6305362daa891647b8761532db806d0a144b209d2",
+    "client": "d0e2f4c34beafd7d8d79692cfefc8d8e4cd4fdd7183f902629dfadeceecbffe9",
+    "listener": "b63e9906e1c72bf6a8f13b548ecff2a3f50aa9c049f2b1afcaf4ed23dd383ca8"
+  }
+}

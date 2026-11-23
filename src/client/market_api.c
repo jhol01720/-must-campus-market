@@ -1,5 +1,7 @@
 #include "client_market.h"
+#include "../../include/enhanced.h"
 #include <string.h>
+#include <arpa/inet.h>
 
 mcm_client_result mcm_client_init(mcm_market_client *out, int fd,
     mcm_frame_reader *reader, uint32_t *next_request_id,
@@ -91,6 +93,10 @@ static int match_make_offer(const mcm_market_client *c, const mcm_make_offer_req
 static int match_accept_offer(const mcm_market_client *c, const mcm_offer_id_request *q, const mcm_trade *v) {
     return c->session->user_id && v->seller_id == c->session->user_id && v->offer_id == q->offer_id;
 }
+static int match_agree_offer(const mcm_market_client *c, const mcm_offer_id_request *q, const mcm_offer *v) {
+    return c->session->user_id && v->offer_id == q->offer_id &&
+        (v->state == MCM_OFFER_PENDING || v->state == MCM_OFFER_ACCEPTED);
+}
 static int match_reject_offer(const mcm_market_client *c, const mcm_offer_id_request *q, const mcm_offer *v) {
     return c->session->user_id && v->offer_id == q->offer_id && v->state == MCM_OFFER_REJECTED && v->buyer_id != c->session->user_id;
 }
@@ -157,8 +163,35 @@ CLIENT_CALL(post_item, post_item_request, item, MCM_MSG_POST_ITEM, (void)0)
 CLIENT_CALL(list_items, list_items_request, item_page, MCM_MSG_LIST_ITEMS, (void)0)
 CLIENT_CALL(make_offer, make_offer_request, offer, MCM_MSG_MAKE_OFFER, (void)0)
 CLIENT_CALL(accept_offer, offer_id_request, trade, MCM_MSG_ACCEPT_OFFER, (void)0)
+CLIENT_CALL(agree_offer, offer_id_request, offer, MCM_MSG_AGREE_OFFER, (void)0)
 CLIENT_CALL(reject_offer, offer_id_request, offer, MCM_MSG_REJECT_OFFER, (void)0)
 CLIENT_CALL(confirm_trade, trade_id_request, trade, MCM_MSG_CONFIRM_TRADE, (void)0)
 CLIENT_CALL(list_offers, list_offers_request, offer_page, MCM_MSG_LIST_OFFERS, (void)0)
 CLIENT_CALL(list_trades, list_trades_request, trade_page, MCM_MSG_LIST_TRADES, (void)0)
 #undef CLIENT_CALL
+
+
+mcm_client_result mcm_client_agree_at_price(mcm_market_client *c,
+    const mcm_offer_id_request *q, uint32_t price_cents, mcm_offer *out)
+{
+    mcm_client_result rc=prepare(c,q,out);
+    if (rc!=MCM_CLIENT_OK) return rc;
+    if (!q->offer_id || !price_cents || price_cents>MCM_PRICE_MAX_CENTS) return MCM_CLIENT_INVALID_INPUT;
+    uint32_t request[2]={htonl(q->offer_id),0}, displayed;
+    mcm_frame frame;
+    rc=exchange(c,MCM_MSG_THREAD_TERMS,(const uint8_t *)request,sizeof request,&frame);
+    if (rc!=MCM_CLIENT_OK) return rc;
+    if (frame.header.payload_length<32 || (frame.header.payload_length-32)%264 ||
+        memcmp(frame.payload,request,4)) return protocol_error(c);
+    memcpy(&displayed,frame.payload+16,4);
+    if (ntohl(displayed)!=price_cents) return MCM_CLIENT_INVALID_INPUT;
+    /* Pin the second request to the version read with this exact price. */
+    memcpy(&request[1],frame.payload+24,4);
+    rc=exchange(c,MCM_MSG_AGREE_PRICE,(const uint8_t *)request,sizeof request,&frame);
+    if (rc!=MCM_CLIENT_OK) return rc;
+    mcm_offer agreed;
+    if (mcm_decode_offer(frame.payload,frame.header.payload_length,&agreed)!=MCM_CODEC_OK ||
+        !match_agree_offer(c,q,&agreed) || agreed.price_cents!=price_cents) return protocol_error(c);
+    *out=agreed;
+    return MCM_CLIENT_OK;
+}

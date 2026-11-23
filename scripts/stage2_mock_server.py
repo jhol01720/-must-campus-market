@@ -13,7 +13,7 @@ import struct
 import threading
 
 MAGIC = 0x4D434D31
-ACCOUNTS = {'demo_seller': 1, 'demo_buyer1': 2, 'demo_buyer2': 3}
+ACCOUNTS = {'user1': 1, 'user2': 2, 'user3': 3}
 SIZES = {1: 48, 0x10: 324, 0x11: 8, 0x20: 8, 0x21: 4, 0x22: 4,
          0x23: 4, 0x24: 12, 0x25: 12}
 MESSAGES = {1001: 'invalid message', 1002: 'login required', 1003: 'duplicate login',
@@ -138,7 +138,7 @@ class Market:
         if kind == 1:
             require(uid == 0, 1005)
             name, password = args
-            require(name in ACCOUNTS and password == 'demo123', 1004)
+            require(name in ACCOUNTS and password == 'test123', 1004)
             uid = ACCOUNTS[name]
             require(uid not in self.active, 1003)
             self.active.add(uid)

@@ -1,5 +1,9 @@
 # 两人协作流程
 
+当前第四阶段采用 [一次交付分工](docs/stage4-work-plan.md)：A 维护交易并发测试脚本 `tests/test_stage4_concurrency.py`、交付说明与原始日志；B 先发齐 `S4-B1-20261120` 开工依赖，负责公共工具、账号配置、异常回归、真实双次 Demo、接入和收尾。操作见 [A 开工指南](docs/stage4-starter.md)。A 不需要中途联调或修改其他模块。
+
+以下第三阶段及第二阶段流程保留作为历史协作记录，其中的“当前”指各阶段当时安排。
+
 当前第三阶段采用 [一次交付分工](docs/stage3-work-plan.md)：A 只维护独立 UDP 监听器 `src/client/udp_listener.c` 和交付说明 `docs/handoffs/stage3-a-delivery.md`；B 先提供开工包，随后负责保存恢复、UDP 公共接口与发送、测试、接入及收尾。开工包 S3-B1-20261118 已提供公共 UDP 依赖、骨架、模拟工具和检查入口；B 的服务器保存恢复、回滚、发送及独立测试已实现；A 监听器现已一次交付，由 B 完成接入修复和本机验收，见 [第三阶段检查](docs/results/stage3-checks.md)。两人使用各自的 GitHub 账号在同一仓库工作，A 完成后一次正式交付，B 接入和收尾。
 
 以下第二阶段流程保留作为已完成阶段的协作记录；第三阶段的文件边界与实施顺序以 [当前安排](docs/stage3-work-plan.md) 为准。

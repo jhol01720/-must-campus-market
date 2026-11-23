@@ -24,7 +24,7 @@ static void connect_peer(peer *p, unsigned port) {
 static void login_peer(peer *p, const char *name) {
     mcm_login_request request = {{0}, {0}};
     mcm_login_success success;
-    strcpy(request.student_id, name); strcpy(request.password, "demo123");
+    strcpy(request.student_id, name); strcpy(request.password, "test123");
     for (int attempt = 0; attempt < 50; attempt++) {
         mcm_client_result r = mcm_client_login(&p->api, &request, &success);
         if (r == MCM_CLIENT_OK) return;
@@ -39,7 +39,7 @@ static void flow(unsigned port) {
     mcm_list_items_request list = {0, 10, 0}; mcm_item_page items;
     assert(mcm_client_list_items(&seller.api, &list, &items) == MCM_CLIENT_REMOTE_ERROR);
     assert(seller.api.error.status_code == 1002 && seller.api.usable);
-    login_peer(&seller, "demo_seller"); login_peer(&b1, "demo_buyer1"); login_peer(&b2, "demo_buyer2");
+    login_peer(&seller, "user1"); login_peer(&b1, "user2"); login_peer(&b2, "user3");
     assert(mcm_client_list_items(&seller.api, &list, &items) == MCM_CLIENT_OK && items.count == 0);
     mcm_post_item_request post = {{0}, {0}, 20000};
     strcpy(post.title, "显示器"); strcpy(post.description, "九成新");
@@ -82,7 +82,7 @@ static void flow(unsigned port) {
     mcm_trade_id_request confirm = {trade_id};
     assert(mcm_client_confirm_trade(&b2.api, &confirm, &trade) == MCM_CLIENT_REMOTE_ERROR && b2.api.error.status_code == 2004);
     assert(mcm_client_confirm_trade(&seller.api, &confirm, &trade) == MCM_CLIENT_OK && trade.state == 2 && trade.seller_confirmed);
-    close(b1.fd); connect_peer(&b1, port); login_peer(&b1, "demo_buyer1");
+    close(b1.fd); connect_peer(&b1, port); login_peer(&b1, "user2");
     mcm_list_trades_request trades_query = {0, 0, 10, 0, 0}; mcm_trade_page trades;
     assert(mcm_client_list_trades(&b1.api, &trades_query, &trades) == MCM_CLIENT_OK && trades.count == 1);
     assert(trades.records[0].trade_id == trade_id && trades.records[0].seller_confirmed == 1);

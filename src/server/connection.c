@@ -1,4 +1,5 @@
 #include "connection.h"
+#include "enhanced.h"
 #include "market_runtime.h"
 
 #include <errno.h>
@@ -141,8 +142,14 @@ static int dispatch(connection *conn, session_store *store,
         if (mcm_decode_login_request(conn->rx + MCM_HEADER_SIZE,
                                     conn->header.payload_length, &login) != MCM_CODEC_OK)
             status = MCM_STATUS_INVALID_MESSAGE;
-        else
+        else {
             status = session_login(store, &conn->session, &login);
+            if (status==MCM_STATUS_INVALID_CREDENTIALS) {
+                uint32_t id;
+                status=account_verify(market,&login,&id);
+                if (!status) status=session_claim(store,&conn->session,id);
+            }
+        }
     }
     else
         status = market_execute(market, conn->session.user_id, &conn->header,

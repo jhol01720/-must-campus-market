@@ -1,0 +1,32 @@
+{
+  "original_files_unchanged": 569,
+  "enhanced_non_web_baseline_unchanged": 777,
+  "changed_existing_files": [
+    "web/index.html",
+    "web/package-lock.json",
+    "web/package.json",
+    "web/tsconfig.tsbuildinfo",
+    "web/dist/index.html",
+    "web/dist/assets/index-CUwPasOT.js",
+    "web/dist/assets/index-CgdSip_N.css",
+    "web/src/App.tsx",
+    "web/src/Publish.tsx",
+    "web/src/style.css",
+    "docs/enhanced/README.md"
+  ],
+  "backup": "../backups/mcm-before-ui-20261121-222955",
+  "checks": {
+    "build": "pass",
+    "draft_tests": 4,
+    "browser": "login, upload, local Qwen draft, manual title preservation, publish, reload, search, max price, filters, detail, trade page",
+    "viewports": [
+      320,
+      390,
+      1280
+    ],
+    "horizontal_overflow": false,
+    "console_errors": 0
+  },
+  "test_data": "data/runtime/ui-preview-20261121; default web snapshot and media unchanged",
+  "documentation_index_updated": "docs/enhanced/README.md"
+}

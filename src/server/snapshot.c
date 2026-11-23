@@ -1,4 +1,5 @@
 #include "snapshot.h"
+#include "enhanced.h"
 #include "session.h"
 #include "udp_event.h"
 #include <errno.h>
@@ -30,29 +31,38 @@ FIND(trade, trades, trade_id)
 static int valid(const market_store *s) {
     uint8_t wire[MCM_ITEM_WIRE_SIZE];
     uint32_t events=0, last=0;
-    unsigned linked[MCM_MAX_ITEMS]={0};
-    unsigned pending[MCM_MAX_ITEMS]={0};
+    unsigned linked[MCM_MAX_ITEMS]={0}, cancelled[MCM_MAX_ITEMS]={0};
+    uint32_t pending[MCM_MAX_ITEMS][(MCM_USER_MAX+31)/32]={{0}};
     if (s->item_count>MCM_MAX_ITEMS || s->offer_count>MCM_MAX_OFFERS || s->trade_count>MCM_MAX_TRADES) return 0;
     for (size_t i=0; i<s->item_count; ++i) {
         const mcm_item *p=&s->items[i];
-        if (mcm_encode_item(p,wire,sizeof wire)!=MCM_CODEC_OK || p->item_id<=last || !session_user_exists(p->seller_id)) return 0;
-        last=p->item_id; events+=p->state; /* AVAILABLE=1, RESERVED=2, COMPLETED=3 */
+        if (mcm_encode_ext_item(p,wire,sizeof wire)!=MCM_CODEC_OK || p->item_id<=last || !account_exists(s,p->seller_id)) return 0;
+        last=p->item_id; events++; /* Each original publication emitted NEW_ITEM. */
     }
-    if (last!=s->last_item_id || events!=s->last_event_id) return 0;
+    if (last!=s->last_item_id) return 0;
+    for (size_t i=0; i<s->trade_count; i++) {
+        const mcm_trade *trade=&s->trades[i];
+        const mcm_item *item=find_item(s,trade->item_id);
+        if (!item) return 0;
+        events++; /* Each reservation emitted RESERVED, including later cancellations. */
+        if (trade->state==MCM_TRADE_COMPLETED) events++;
+        if (trade->state==MCM_TRADE_CANCELLED) cancelled[item-s->items]++;
+    }
+    if (events!=s->last_event_id) return 0;
     last=0;
     for (size_t i=0; i<s->offer_count; ++i) {
         const mcm_offer *o=&s->offers[i];
         const mcm_item *p=find_item(s,o->item_id);
-        if (mcm_encode_offer(o,wire,sizeof wire)!=MCM_CODEC_OK || o->offer_id<=last ||
-            !p || !session_user_exists(o->buyer_id) || o->buyer_id==p->seller_id) return 0;
+        if (mcm_encode_ext_offer(o,wire,sizeof wire)!=MCM_CODEC_OK || o->offer_id<=last ||
+            !p || !account_exists(s,o->buyer_id) || o->buyer_id==p->seller_id) return 0;
         last=o->offer_id;
-        if (o->state==MCM_OFFER_INVALIDATED && p->state==MCM_ITEM_AVAILABLE) return 0;
-        if (o->state==MCM_OFFER_PENDING) {
-            /* Stable demo IDs are 1..3; map via the account API before shifting. */
-            unsigned bit=1u<<o->buyer_id;
+        if (o->state==MCM_OFFER_INVALIDATED && p->state==MCM_ITEM_AVAILABLE && !cancelled[p-s->items]) return 0;
+        if (o->state==MCM_OFFER_PENDING || o->state==MCM_OFFER_INQUIRY) {
+            size_t word=(o->buyer_id-1)/32;
+            uint32_t bit=UINT32_C(1)<<((o->buyer_id-1)%32);
             size_t index=(size_t)(p-s->items);
-            if (p->state!=MCM_ITEM_AVAILABLE || (pending[index]&bit)) return 0;
-            pending[index]|=bit;
+            if (p->state!=MCM_ITEM_AVAILABLE || (pending[index][word]&bit)) return 0;
+            pending[index][word]|=bit;
         }
         if (o->state==MCM_OFFER_ACCEPTED) {
             const mcm_trade *t=find_trade(s,o->trade_id);
@@ -65,33 +75,37 @@ static int valid(const market_store *s) {
         const mcm_trade *t=&s->trades[i];
         const mcm_item *p=find_item(s,t->item_id);
         const mcm_offer *o=find_offer(s,t->offer_id);
-        if (mcm_encode_trade(t,wire,sizeof wire)!=MCM_CODEC_OK || t->trade_id<=last || !p || !o ||
+        if (mcm_encode_ext_trade(t,wire,sizeof wire)!=MCM_CODEC_OK || t->trade_id<=last || !p || !o ||
             o->state!=MCM_OFFER_ACCEPTED || o->trade_id!=t->trade_id || o->item_id!=t->item_id ||
             o->buyer_id!=t->buyer_id || p->seller_id!=t->seller_id || o->price_cents!=t->price_cents ||
-            p->state!=t->state || ++linked[p-s->items]!=1) return 0;
+            (t->state!=MCM_TRADE_CANCELLED && (p->state!=t->state || ++linked[p-s->items]!=1))) return 0;
         last=t->trade_id;
     }
     if (last!=s->last_trade_id) return 0;
     for (size_t i=0; i<s->item_count; ++i)
-        if (linked[i]!=(unsigned)(s->items[i].state!=MCM_ITEM_AVAILABLE)) return 0;
+        if (linked[i]!=(unsigned)(s->items[i].state==MCM_ITEM_RESERVED || s->items[i].state==MCM_ITEM_COMPLETED) ||
+            (s->items[i].state==MCM_ITEM_OFF_SHELF && !cancelled[i])) return 0;
     return 1;
 }
 
 int snapshot_encode(const market_store *s, uint8_t **out, size_t *size) {
     uint8_t *w;
-    size_t n, at=48;
+    size_t n, at=48, ext;
     if (!s || !out || !size || !valid(s)) return invalid();
-    n=48+336*s->item_count+24*s->offer_count+28*s->trade_count;
+    ext=enhanced_wire_size(s);
+    if(ext>MCM_EXTENSION_MAX) return invalid();
+    n=48+336*s->item_count+24*s->offer_count+28*s->trade_count+ext;
     w=calloc(1,n);
     if (!w) return -1;
-    memcpy(w,"MCMS",4); w[5]=1; w[7]=48;
+    memcpy(w,"MCMS",4); w[5]=s->enhanced.account_count?5:s->enhanced.has_negotiation?4:s->enhanced.has_deals?3:(ext?2:1); w[7]=48; put32(w+40,(uint32_t)ext);
     put32(w+8,(uint32_t)n); put32(w+12,(uint32_t)s->item_count);
     put32(w+16,(uint32_t)s->offer_count); put32(w+20,(uint32_t)s->trade_count);
     put32(w+24,s->last_item_id); put32(w+28,s->last_offer_id);
     put32(w+32,s->last_trade_id); put32(w+36,s->last_event_id);
-    for (size_t i=0;i<s->item_count;++i,at+=336) (void)mcm_encode_item(&s->items[i],w+at,336);
-    for (size_t i=0;i<s->offer_count;++i,at+=24) (void)mcm_encode_offer(&s->offers[i],w+at,24);
-    for (size_t i=0;i<s->trade_count;++i,at+=28) (void)mcm_encode_trade(&s->trades[i],w+at,28);
+    for (size_t i=0;i<s->item_count;++i,at+=336) (void)mcm_encode_ext_item(&s->items[i],w+at,336);
+    for (size_t i=0;i<s->offer_count;++i,at+=24) (void)mcm_encode_ext_offer(&s->offers[i],w+at,24);
+    for (size_t i=0;i<s->trade_count;++i,at+=28) (void)mcm_encode_ext_trade(&s->trades[i],w+at,28);
+    if(enhanced_encode(s,w+at,ext)<0){free(w);return invalid();}
     put32(w+44,mcm_udp_crc32(w,n));
     *out=w; *size=n; return 0;
 }
@@ -100,10 +114,11 @@ int snapshot_encode(const market_store *s, uint8_t **out, size_t *size) {
 static int header_valid(const uint8_t *w, size_t n) {
     uint32_t ic,oc,tc;
     if (n<48 || n>SNAPSHOT_MAX_SIZE || memcmp(w,"MCMS",4) ||
-        w[4] || w[5]!=1 || w[6] || w[7]!=48 || get32(w+8)!=n || get32(w+40)) return 0;
+        w[4] || (w[5]<1 || w[5]>5) || w[6] || w[7]!=48 || get32(w+8)!=n ||
+        (w[5]==1 && get32(w+40)) || (w[5]>=2 && (get32(w+40)<20 || get32(w+40)>MCM_EXTENSION_MAX))) return 0;
     ic=get32(w+12); oc=get32(w+16); tc=get32(w+20);
     return ic<=MCM_MAX_ITEMS && oc<=MCM_MAX_OFFERS && tc<=MCM_MAX_TRADES &&
-        n==48+(size_t)336*ic+(size_t)24*oc+(size_t)28*tc;
+        n==48+(size_t)336*ic+(size_t)24*oc+(size_t)28*tc+get32(w+40);
 }
 int snapshot_decode(const uint8_t *w, size_t n, market_store *out) {
     market_store *s;
@@ -121,10 +136,13 @@ int snapshot_decode(const uint8_t *w, size_t n, market_store *out) {
     s->item_count=ic; s->offer_count=oc; s->trade_count=tc;
     s->last_item_id=get32(w+24); s->last_offer_id=get32(w+28);
     s->last_trade_id=get32(w+32); s->last_event_id=get32(w+36);
-    for (size_t i=0;i<ic;++i,at+=336) if (mcm_decode_item(w+at,336,&s->items[i])!=MCM_CODEC_OK) goto bad;
-    for (size_t i=0;i<oc;++i,at+=24) if (mcm_decode_offer(w+at,24,&s->offers[i])!=MCM_CODEC_OK) goto bad;
-    for (size_t i=0;i<tc;++i,at+=28) if (mcm_decode_trade(w+at,28,&s->trades[i])!=MCM_CODEC_OK) goto bad;
-    if (!valid(s)) goto bad;
+    for (size_t i=0;i<ic;++i,at+=336) if ((w[5]>=4 ? mcm_decode_ext_item : mcm_decode_item)(w+at,336,&s->items[i])!=MCM_CODEC_OK) goto bad;
+    for (size_t i=0;i<oc;++i,at+=24) if ((w[5]>=4 ? mcm_decode_ext_offer : mcm_decode_offer)(w+at,24,&s->offers[i])!=MCM_CODEC_OK) goto bad;
+    for (size_t i=0;i<tc;++i,at+=28) if ((w[5]>=4 ? mcm_decode_ext_trade : mcm_decode_trade)(w+at,28,&s->trades[i])!=MCM_CODEC_OK) goto bad;
+    if (enhanced_decode(s,w+at,n-at,w[5])<0 || !valid(s)) goto bad;
+    for(size_t i=0;i<s->enhanced.image_count;i++) if(!account_exists(s,s->enhanced.images[i].user_id)) goto bad;
+    for(size_t i=0;i<s->enhanced.wish_count;i++) if(!account_exists(s,s->enhanced.wishes[i].user_id)) goto bad;
+    for(size_t i=0;i<s->enhanced.notice_count;i++) if(!account_exists(s,s->enhanced.notices[i].user_id)) goto bad;
     s->runtime=out->runtime;
     *out=*s; free(s); return 0;
 bad:
@@ -231,6 +249,24 @@ int snapshot_save(const char *path, const market_store *s) {
     if (fault("flush") || fflush(file)!=0) goto done;
     { int injected=fault("close"), closed=fclose(file); file=NULL;
       if (injected || closed!=0) { if (injected) errno=EIO; goto done; }
+    }
+    if (w[5]>=2) {
+        int old=open(path,O_RDONLY); uint8_t old_header[6];
+        if(old>=0) {
+            ssize_t got=read(old,old_header,sizeof old_header); int close_result=close(old);
+            if(got<0 || close_result<0) goto done;
+            if(got==6 && !memcmp(old_header,"MCMS\0",5) && old_header[5]>=1 && old_header[5]<w[5]) {
+                char suffix[]=".v0.bak";
+                suffix[2]=(char)('0'+old_header[5]);
+                size_t path_length=strlen(path);
+                char *backup=malloc(path_length+sizeof suffix);
+                if(!backup) goto done;
+                memcpy(backup,path,path_length);
+                memcpy(backup+path_length,suffix,sizeof suffix);
+                if(link(path,backup)<0 && errno!=EEXIST){free(backup);goto done;}
+                free(backup);
+            }
+        } else if(errno!=ENOENT) goto done;
     }
     if (fault("rename") || rename(tmp,path)<0) goto done;
     result=0;

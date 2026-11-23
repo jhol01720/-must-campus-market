@@ -227,6 +227,12 @@ MCM_DECLARE_CODEC(list_trades_request);
 MCM_DECLARE_CODEC(item);
 MCM_DECLARE_CODEC(offer);
 MCM_DECLARE_CODEC(trade);
+typedef mcm_item mcm_ext_item;
+MCM_DECLARE_CODEC(ext_item);
+typedef mcm_offer mcm_ext_offer;
+MCM_DECLARE_CODEC(ext_offer);
+typedef mcm_trade mcm_ext_trade;
+MCM_DECLARE_CODEC(ext_trade);
 #undef MCM_DECLARE_CODEC
 
 #define MCM_DECLARE_PAGE_CODEC(name) \
@@ -237,6 +243,10 @@ MCM_DECLARE_CODEC(trade);
 MCM_DECLARE_PAGE_CODEC(item);
 MCM_DECLARE_PAGE_CODEC(offer);
 MCM_DECLARE_PAGE_CODEC(trade);
+typedef mcm_offer_page mcm_ext_offer_page;
+MCM_DECLARE_PAGE_CODEC(ext_offer);
+typedef mcm_trade_page mcm_ext_trade_page;
+MCM_DECLARE_PAGE_CODEC(ext_trade);
 #undef MCM_DECLARE_PAGE_CODEC
 
 #endif /* MCM_PROTOCOL_H */

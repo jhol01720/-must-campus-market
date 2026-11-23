@@ -103,7 +103,7 @@ with simulator() as port:
     print(run([PROBE, 'flow', str(port)]).strip())
 passed += 1
 with simulator() as port:
-    output = run([CLIENT, '127.0.0.1', str(port)], 'login\ndemo_seller\ndemo123\nstatus\nquit\n')
+    output = run([CLIENT, '127.0.0.1', str(port)], 'login\nuser1\ntest123\nstatus\nquit\n')
     assert 'LOGIN_OK' in output and 'authenticated=1' in output and 'BYE' in output
 passed += 1
 

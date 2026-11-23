@@ -50,7 +50,7 @@ static int nonblocking(int fd)
     return 0;
 }
 
-static int listen_on(uint16_t port)
+static int listen_on(uint16_t port, const char *host)
 {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     int yes = 1;
@@ -58,7 +58,11 @@ static int listen_on(uint16_t port)
     if (fd < 0)
         return -1;
     address.sin_family = AF_INET;
-    address.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (inet_pton(AF_INET, host, &address.sin_addr) != 1) {
+        (void)close(fd);
+        errno = EINVAL;
+        return -1;
+    }
     address.sin_port = htons(port);
     if (fd >= FD_SETSIZE || nonblocking(fd) < 0 ||
         setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) < 0 ||
@@ -183,12 +187,13 @@ int main(int argc, char **argv)
     int listener, result, no_udp=0, broadcast=0;
     unsigned seen=0;
     const char *host="127.0.0.1";
+    const char *tcp_host="0.0.0.0";
     uint16_t udp_port=MCM_UDP_EVENT_PORT;
     market_runtime runtime={"data/runtime/market.snapshot",-1,{0}};
     market_store *market;
     struct sigaction action = {0};
     if (argc==2 && strcmp(argv[1],"--help")==0) {
-        printf("Usage: %s [port:1-65535] [--snapshot PATH] [--udp-host IPv4] [--udp-port PORT] [--udp-broadcast | --no-udp]\nDefaults: TCP 24020, snapshot data/runtime/market.snapshot, UDP 127.0.0.1:24021\n",argv[0]);
+        printf("Usage: %s [port:1-65535] [--bind-host IPv4] [--snapshot PATH] [--udp-host IPv4] [--udp-port PORT] [--udp-broadcast | --no-udp]\nDefaults: TCP 0.0.0.0:24020, snapshot data/runtime/market.snapshot, UDP 127.0.0.1:24021\n",argv[0]);
         return EXIT_SUCCESS;
     }
     for (int i=1;i<argc;++i) {
@@ -199,11 +204,12 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i],"--udp-port")) bit=4;
         else if (!strcmp(argv[i],"--udp-broadcast")) bit=8;
         else if (!strcmp(argv[i],"--no-udp")) bit=16;
+        else if (!strcmp(argv[i],"--bind-host")) bit=64;
         else if (argv[i][0]>='0' && argv[i][0]<='9') bit=32;
         else goto bad_arguments;
         if (seen&bit) goto bad_arguments;
         seen|=bit;
-        if (bit<=4) {
+        if (bit<=4 || bit==64) {
             if (++i>=argc || !argv[i][0] || strncmp(argv[i],"--",2)==0) goto bad_arguments;
             value=argv[i];
         }
@@ -213,6 +219,7 @@ int main(int argc, char **argv)
         if (bit==8) broadcast=1;
         if (bit==16) no_udp=1;
         if (bit==32 && mcm_udp_parse_port(argv[i],&port)<0) goto bad_arguments;
+        if (bit==64) { struct in_addr addr; if (inet_pton(AF_INET,value,&addr)!=1) goto bad_arguments; tcp_host=value; }
     }
     if (no_udp && (seen&14)) goto bad_arguments;
     sigemptyset(&action.sa_mask);
@@ -236,7 +243,7 @@ int main(int argc, char **argv)
     if (!no_udp && market_udp_open(&runtime,host,udp_port,broadcast)<0) {
         perror("ERROR UDP setup"); free(market); return EXIT_FAILURE;
     }
-    listener = listen_on(port);
+    listener = listen_on(port,tcp_host);
     if (listener < 0) {
         perror("listen");
         if (runtime.udp_fd>=0) (void)close(runtime.udp_fd);
@@ -246,7 +253,7 @@ int main(int argc, char **argv)
 #ifdef MCM_TEST_CODEC
     fputs("TEST ONLY: codec substitute; A integration is NOT verified\n", stderr);
 #endif
-    printf("MCM server listening on 0.0.0.0:%u\n", (unsigned int)port);
+    printf("MCM server listening on %s:%u\n", tcp_host, (unsigned int)port);
     fflush(stdout);
     result = run_server(listener,market);
     free(market);

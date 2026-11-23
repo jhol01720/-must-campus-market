@@ -102,10 +102,13 @@ static int unpack_list_trades_request(const uint8_t *p, mcm_list_trades_request 
     v->item_id = get32(p); v->role_filter = p[4]; v->state_filter = p[5];
     v->limit = get16(p + 6); v->after_id = get32(p + 8); return 1;
 }
-static int valid_item(const mcm_item *v) {
+static int valid_ext_item(const mcm_item *v) {
     return v->item_id && v->seller_id && price(v->price_cents) &&
-        v->state >= 1 && v->state <= 3 && text_field(v->title, sizeof v->title, 1) &&
+        v->state >= 1 && v->state <= MCM_ITEM_OFF_SHELF && text_field(v->title, sizeof v->title, 1) &&
         text_field(v->description, sizeof v->description, 0);
+}
+static int valid_item(const mcm_item *v) {
+    return v->state<=MCM_ITEM_COMPLETED && valid_ext_item(v);
 }
 static void pack_item(const mcm_item *v, uint8_t *p) {
     put32(p, v->item_id); put32(p + 4, v->seller_id); put32(p + 8, v->price_cents);
@@ -116,9 +119,14 @@ static int unpack_item(const uint8_t *p, mcm_item *v) {
     v->state = p[12]; memcpy(v->title, p + 16, 64); memcpy(v->description, p + 80, 256);
     return !(p[13] || p[14] || p[15]);
 }
+static int valid_ext_offer(const mcm_offer *v) {
+    int valid_amount = v->state == MCM_OFFER_INQUIRY ? v->price_cents == 0 :
+        price(v->price_cents) || (v->price_cents == 0 && v->state == MCM_OFFER_INVALIDATED);
+    return v->offer_id && v->item_id && v->buyer_id && valid_amount &&
+        v->state >= 1 && v->state <= MCM_OFFER_INQUIRY && ((v->state == 2) == (v->trade_id != 0));
+}
 static int valid_offer(const mcm_offer *v) {
-    return v->offer_id && v->item_id && v->buyer_id && price(v->price_cents) &&
-        v->state >= 1 && v->state <= 4 && ((v->state == 2) == (v->trade_id != 0));
+    return v->price_cents && v->state<=MCM_OFFER_INVALIDATED && valid_ext_offer(v);
 }
 static void pack_offer(const mcm_offer *v, uint8_t *p) {
     put32(p, v->offer_id); put32(p + 4, v->item_id); put32(p + 8, v->buyer_id);
@@ -129,11 +137,15 @@ static int unpack_offer(const uint8_t *p, mcm_offer *v) {
     v->price_cents = get32(p + 12); v->trade_id = get32(p + 16); v->state = p[20];
     return !(p[21] || p[22] || p[23]);
 }
-static int valid_trade(const mcm_trade *v) {
+static int valid_ext_trade(const mcm_trade *v) {
     return v->trade_id && v->item_id && v->offer_id && v->seller_id && v->buyer_id &&
         v->seller_id != v->buyer_id && price(v->price_cents) &&
-        (v->state == 2 || v->state == 3) && v->seller_confirmed <= 1 && v->buyer_confirmed <= 1 &&
+        (v->state == 2 || v->state == 3 ||
+         (v->state == MCM_TRADE_CANCELLED && !v->seller_confirmed && !v->buyer_confirmed)) && v->seller_confirmed <= 1 && v->buyer_confirmed <= 1 &&
         ((v->state == 3) == (v->seller_confirmed && v->buyer_confirmed));
+}
+static int valid_trade(const mcm_trade *v) {
+    return v->state!=MCM_TRADE_CANCELLED && valid_ext_trade(v);
 }
 static void pack_trade(const mcm_trade *v, uint8_t *p) {
     put32(p, v->trade_id); put32(p + 4, v->item_id); put32(p + 8, v->offer_id);
@@ -147,24 +159,25 @@ static int unpack_trade(const uint8_t *p, mcm_trade *v) {
 }
 
 /* Shared commit-on-success mechanics; layout/validation stay explicit above. */
-#define FIXED_CODEC(name, length) \
-mcm_codec_result mcm_encode_##name(const mcm_##name *v, uint8_t *wire, size_t cap) { \
+#define FIXED_CODEC_IMPL(codec, name, length) \
+mcm_codec_result mcm_encode_##codec(const mcm_##name *v, uint8_t *wire, size_t cap) { \
     uint8_t tmp[length] = {0}; \
     if (!v || !wire) return MCM_CODEC_INVALID_ARGUMENT; \
     if (overlaps(v, sizeof *v, wire, cap)) return MCM_CODEC_INVALID_ARGUMENT; \
     if (cap < length) return MCM_CODEC_BUFFER_TOO_SMALL; \
-    if (!valid_##name(v)) return MCM_CODEC_INVALID_PAYLOAD; \
+    if (!valid_##codec(v)) return MCM_CODEC_INVALID_PAYLOAD; \
     pack_##name(v, tmp); memcpy(wire, tmp, length); return MCM_CODEC_OK; \
 } \
-mcm_codec_result mcm_decode_##name(const uint8_t *wire, size_t size, mcm_##name *out) { \
+mcm_codec_result mcm_decode_##codec(const uint8_t *wire, size_t size, mcm_##name *out) { \
     mcm_##name tmp; \
     if (!wire || !out) return MCM_CODEC_INVALID_ARGUMENT; \
     if (overlaps(wire, size, out, sizeof *out)) return MCM_CODEC_INVALID_ARGUMENT; \
     if (size != length) return MCM_CODEC_INVALID_PAYLOAD; \
     memset(&tmp, 0, sizeof tmp); \
-    if (!unpack_##name(wire, &tmp) || !valid_##name(&tmp)) return MCM_CODEC_INVALID_PAYLOAD; \
+    if (!unpack_##name(wire, &tmp) || !valid_##codec(&tmp)) return MCM_CODEC_INVALID_PAYLOAD; \
     *out = tmp; return MCM_CODEC_OK; \
 }
+#define FIXED_CODEC(name, length) FIXED_CODEC_IMPL(name, name, length)
 FIXED_CODEC(post_item_request, MCM_POST_ITEM_REQUEST_SIZE)
 FIXED_CODEC(list_items_request, MCM_LIST_ITEMS_REQUEST_SIZE)
 FIXED_CODEC(make_offer_request, MCM_MAKE_OFFER_REQUEST_SIZE)
@@ -175,10 +188,14 @@ FIXED_CODEC(list_trades_request, MCM_LIST_TRADES_REQUEST_SIZE)
 FIXED_CODEC(item, MCM_ITEM_WIRE_SIZE)
 FIXED_CODEC(offer, MCM_OFFER_WIRE_SIZE)
 FIXED_CODEC(trade, MCM_TRADE_WIRE_SIZE)
+FIXED_CODEC_IMPL(ext_item, item, MCM_ITEM_WIRE_SIZE)
+FIXED_CODEC_IMPL(ext_offer, offer, MCM_OFFER_WIRE_SIZE)
+FIXED_CODEC_IMPL(ext_trade, trade, MCM_TRADE_WIRE_SIZE)
+#undef FIXED_CODEC_IMPL
 #undef FIXED_CODEC
 
-#define PAGE_CODEC(name, length, id) \
-mcm_codec_result mcm_encode_##name##_page(const mcm_##name##_page *v, \
+#define PAGE_CODEC_IMPL(codec, name, length, id) \
+mcm_codec_result mcm_encode_##codec##_page(const mcm_##name##_page *v, \
     uint8_t *wire, size_t cap, size_t *out_size) { \
     uint8_t tmp[MCM_PAGE_PREFIX_SIZE + MCM_PAGE_LIMIT * length] = {0}; \
     uint32_t last = 0; size_t size; \
@@ -189,14 +206,14 @@ mcm_codec_result mcm_encode_##name##_page(const mcm_##name##_page *v, \
     size = MCM_PAGE_PREFIX_SIZE + v->count * length; \
     if (cap < size) return MCM_CODEC_BUFFER_TOO_SMALL; \
     for (unsigned i = 0; i < v->count; i++) { \
-        if (!valid_##name(&v->records[i]) || v->records[i].id <= last) return MCM_CODEC_INVALID_PAYLOAD; \
+        if (!valid_##codec(&v->records[i]) || v->records[i].id <= last) return MCM_CODEC_INVALID_PAYLOAD; \
         last = v->records[i].id; pack_##name(&v->records[i], tmp + 8 + i * length); \
     } \
     if (v->next_after_id && (!v->count || v->next_after_id != last)) return MCM_CODEC_INVALID_PAYLOAD; \
     put32(tmp, v->next_after_id); put16(tmp + 4, v->count); \
     memcpy(wire, tmp, size); *out_size = size; return MCM_CODEC_OK; \
 } \
-mcm_codec_result mcm_decode_##name##_page(const uint8_t *wire, size_t size, mcm_##name##_page *out) { \
+mcm_codec_result mcm_decode_##codec##_page(const uint8_t *wire, size_t size, mcm_##name##_page *out) { \
     mcm_##name##_page tmp; uint32_t last = 0; \
     if (!wire || !out) return MCM_CODEC_INVALID_ARGUMENT; \
     if (overlaps(wire, size, out, sizeof *out)) return MCM_CODEC_INVALID_ARGUMENT; \
@@ -205,13 +222,17 @@ mcm_codec_result mcm_decode_##name##_page(const uint8_t *wire, size_t size, mcm_
     if (tmp.count > MCM_PAGE_LIMIT || wire[6] || wire[7] || size != 8 + tmp.count * length) return MCM_CODEC_INVALID_PAYLOAD; \
     for (unsigned i = 0; i < tmp.count; i++) { \
         if (!unpack_##name(wire + 8 + i * length, &tmp.records[i]) || \
-            !valid_##name(&tmp.records[i]) || tmp.records[i].id <= last) return MCM_CODEC_INVALID_PAYLOAD; \
+            !valid_##codec(&tmp.records[i]) || tmp.records[i].id <= last) return MCM_CODEC_INVALID_PAYLOAD; \
         last = tmp.records[i].id; \
     } \
     if (tmp.next_after_id && (!tmp.count || tmp.next_after_id != last)) return MCM_CODEC_INVALID_PAYLOAD; \
     *out = tmp; return MCM_CODEC_OK; \
 }
+#define PAGE_CODEC(name, length, id) PAGE_CODEC_IMPL(name, name, length, id)
 PAGE_CODEC(item, MCM_ITEM_WIRE_SIZE, item_id)
 PAGE_CODEC(offer, MCM_OFFER_WIRE_SIZE, offer_id)
 PAGE_CODEC(trade, MCM_TRADE_WIRE_SIZE, trade_id)
+PAGE_CODEC_IMPL(ext_offer, offer, MCM_OFFER_WIRE_SIZE, offer_id)
+PAGE_CODEC_IMPL(ext_trade, trade, MCM_TRADE_WIRE_SIZE, trade_id)
+#undef PAGE_CODEC_IMPL
 #undef PAGE_CODEC

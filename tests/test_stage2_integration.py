@@ -56,7 +56,7 @@ class IntegrationTests(unittest.TestCase):
         c.expect(r"mcm> ")
         if user:
             for _ in range(50):
-                out = self.command(c, "login\n" + user + "\ndemo123")
+                out = self.command(c, "login\n" + user + "\ntest123")
                 if "LOGIN_OK" in out:
                     break
                 self.assertIn("code=1003", out)
@@ -66,7 +66,7 @@ class IntegrationTests(unittest.TestCase):
         return c
 
     def peers(self):
-        return [self.client(n) for n in ("demo_seller", "demo_buyer1", "demo_buyer2")]
+        return [self.client(n) for n in ("user1", "user2", "user3")]
 
     def test_full_flow_three_simultaneous_cli_processes(self):
         s, b, c = self.peers()
@@ -87,7 +87,7 @@ class IntegrationTests(unittest.TestCase):
         self.expect(self.command(s, "accept 3"), "BUSINESS_ERROR code=2003")
         self.expect(self.command(s, "confirm 1"), "seller_confirmed=1 buyer_confirmed=0", "state=RESERVED")
         b.quit()
-        b = self.client("demo_buyer1")
+        b = self.client("user2")
         self.expect(self.command(b, "trades"), "trade_id=1", "seller_confirmed=1 buyer_confirmed=0")
         self.expect(self.command(b, "confirm 1"), "state=COMPLETED", "seller_confirmed=1 buyer_confirmed=1")
         self.expect(self.command(b, "confirm 1"), "state=COMPLETED")
@@ -147,7 +147,7 @@ class IntegrationTests(unittest.TestCase):
                    "help extra", "quit extra", "x" * 600]
         for command in invalid:
             self.expect(self.command(c, command), "INPUT_ERROR")
-        out = self.command(c, "login\ndemo_seller\ndemo123")
+        out = self.command(c, "login\nuser1\ntest123")
         self.expect(out, "LOGIN_OK", "request_id=1")
         self.expect(self.command(c, "status"), "authenticated=1")
         for title, desc, price in (("书"*22, "", "1"), ("book", "新"*86, "1"),
@@ -185,14 +185,14 @@ class IntegrationTests(unittest.TestCase):
                 c = h.Client(peer.port, 150)
                 stack.callback(c.close)
                 c.expect(r"mcm> ")
-                self.expect(self.command(c, "login\ndemo_seller\ndemo123"), "LOGIN_OK")
+                self.expect(self.command(c, "login\nuser1\ntest123"), "LOGIN_OK")
                 c.send("post\nbook\n\n1\n")
                 c.expect(r"ERROR [^\n]*query the result\n")
                 self.assertEqual(c.process.wait(timeout=3), 1)
                 self.assertNotIn(b"POST_OK", c.history)
 
     def test_large_item_page_fragmented_through_real_cli(self):
-        seller = self.client("demo_seller")
+        seller = self.client("user1")
         for _ in range(10):
             self.command(seller, "post\n中文教材\n\n10")
         partial, release = threading.Event(), threading.Event()
@@ -213,10 +213,10 @@ class IntegrationTests(unittest.TestCase):
         peer = h.Peer(proxy)
         self.stack.callback(peer.close)
         self.stack.callback(release.set)
-        buyer = self.client("demo_buyer1", peer.port)
+        buyer = self.client("user2", peer.port)
         buyer.send("items\n")
         self.assertTrue(partial.wait(2))
-        other = self.client("demo_buyer2")
+        other = self.client("user3")
         self.expect(self.command(other, "items"), "count=10 next_after_id=0")
         release.set()
         buyer.expect("ITEMS_OK count=10 next_after_id=0")

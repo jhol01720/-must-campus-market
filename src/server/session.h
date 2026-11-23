@@ -3,16 +3,24 @@
 
 #include "protocol.h"
 #include "market.h"
+#include "../../include/enhanced.h"
 
+/* Only the isolated stage-4 test executable enables the larger fixture. */
+#ifdef MCM_TEST_STAGE4_ACCOUNTS
+#define SERVER_ACCOUNT_COUNT 21u
+#else
 #define SERVER_ACCOUNT_COUNT 3u
+#endif
 
 typedef mcm_session server_session;
 
 typedef struct {
     uint32_t last_session_id;
-    uint32_t online[SERVER_ACCOUNT_COUNT];
+    uint32_t online[MCM_USER_MAX];
 } session_store;
 
+int session_name_reserved(const char *name);
+uint16_t session_claim(session_store *, server_session *, uint32_t user_id);
 int session_user_exists(uint32_t user_id);
 void session_store_init(session_store *store);
 /* Request must have passed mcm_decode_login_request. Zero means success. */

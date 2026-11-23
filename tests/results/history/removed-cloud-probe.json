@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "error_type": "RateLimitError",
+  "http_status": 429,
+  "model": "gpt-4.1-mini",
+  "seconds": 1.16,
+  "code": "credit_balance_exhausted",
+  "message": "You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+}
