@@ -1,3 +1,4 @@
+import { ExchangeStamp } from "./ExchangeStamp";
 import { useEffect, useRef, useState } from "react";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { ImagePlus, LoaderCircle, PencilLine, X } from "lucide-react";
@@ -224,6 +225,7 @@ export function Publish({
         返回集市
       </button>
       <header className="publish-heading">
+        <ExchangeStamp />
         <h1>发布闲置</h1>
         <p>放上照片，写清情况，价格由你定。</p>
       </header>

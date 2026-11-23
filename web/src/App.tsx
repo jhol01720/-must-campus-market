@@ -1,3 +1,5 @@
+import { ExchangeStamp } from "./ExchangeStamp";
+import campusExchange from "./assets/must-campus-exchange.png";
 import {
   lazy,
   Suspense,
@@ -494,6 +496,7 @@ export default function App() {
         ) : page === "trades" && user ? (
           <>
             <div className="page-heading">
+              <ExchangeStamp />
               <div className="eyebrow">YOUR EXCHANGES</div>
               <h1>每一次流转，都有记录。</h1>
               <p className="lead">聊好后双方点成交，当面交接后由买家确认完成。</p>
@@ -547,8 +550,11 @@ export default function App() {
         ) : (
           <>
             <section className="market-intro">
-              <h1>校园闲置，接着用。</h1>
-              <p>澳门科技大学 · 同学之间的好物交换</p>
+              <div>
+                <h1>校园闲置，接着用。</h1>
+                <p>澳门科技大学 · 同学之间的好物交换</p>
+              </div>
+              <img className="campus-scene" src={campusExchange} width={196} height={73} alt="" />
             </section>
             <div className="market-layout">
               <aside className="market-sidebar" aria-label="商品筛选">
@@ -738,7 +744,10 @@ export default function App() {
             <footer className="bottom-note">
               <span>MUST CAMPUS MARKET</span>
               <p>闲置流转，校园见。</p>
-              <span>澳门 · 氹仔</span>
+              <span className="footer-postmark">
+                澳门 · 氹仔
+                <ExchangeStamp />
+              </span>
             </footer>
           </>
         )}
