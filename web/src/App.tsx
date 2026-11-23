@@ -48,6 +48,15 @@ const offerName: Record<number, string> = {
   4: "商品已有其他交易",
   5: "咨询中",
 };
+function CampusHeading({ className, children }: { className: string; children: React.ReactNode }) {
+  return (
+    <section className={`campus-heading ${className}`}>
+      <div>{children}</div>
+      <img className="campus-scene" src={campusExchange} width={196} height={73} alt="" />
+    </section>
+  );
+}
+
 function Modal({
   open,
   onOpenChange,
@@ -495,12 +504,11 @@ export default function App() {
           />
         ) : page === "trades" && user ? (
           <>
-            <div className="page-heading">
-              <ExchangeStamp />
+            <CampusHeading className="page-heading">
               <div className="eyebrow">YOUR EXCHANGES</div>
               <h1>每一次流转，都有记录。</h1>
               <p className="lead">聊好后双方点成交，当面交接后由买家确认完成。</p>
-            </div>
+            </CampusHeading>
             <div className="section-heading">
               <h2>交易记录</h2>
               <button className="text-button" onClick={() => void refresh()}>
@@ -549,13 +557,10 @@ export default function App() {
           </>
         ) : (
           <>
-            <section className="market-intro">
-              <div>
-                <h1>校园闲置，接着用。</h1>
-                <p>澳门科技大学 · 同学之间的好物交换</p>
-              </div>
-              <img className="campus-scene" src={campusExchange} width={196} height={73} alt="" />
-            </section>
+            <CampusHeading className="market-intro">
+              <h1>校园闲置，接着用。</h1>
+              <p>澳门科技大学 · 同学之间的好物交换</p>
+            </CampusHeading>
             <div className="market-layout">
               <aside className="market-sidebar" aria-label="商品筛选">
                 <h2>逛逛集市</h2>
@@ -741,15 +746,17 @@ export default function App() {
                 )}
               </section>
             </div>
-            <footer className="bottom-note">
-              <span>MUST CAMPUS MARKET</span>
-              <p>闲置流转，校园见。</p>
-              <span className="footer-postmark">
-                澳门 · 氹仔
-                <ExchangeStamp />
-              </span>
-            </footer>
           </>
+        )}
+        {!(page === "publish" && user) && (
+          <footer className="bottom-note">
+            <span>MUST CAMPUS MARKET</span>
+            <p>闲置流转，校园见。</p>
+            <span className="footer-postmark">
+              澳门 · 氹仔
+              <ExchangeStamp />
+            </span>
+          </footer>
         )}
       </main>
       <Modal

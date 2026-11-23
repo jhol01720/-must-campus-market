@@ -296,7 +296,7 @@ main {
   margin: auto;
   padding: 0 32px 28px;
 }
-.market-intro {
+.campus-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -307,6 +307,7 @@ main {
 }
 .campus-scene {
   display: block;
+  flex: none;
   width: 392px;
   max-width: 44%;
   height: auto;
@@ -1043,16 +1044,14 @@ main {
   border-radius: 2px;
   font-size: 0.8125rem;
 }
-.page-heading {
-  padding: 35px 0 24px;
-}
 .page-heading h1 {
   margin-bottom: 12px;
 }
 .lead {
+  margin: 0;
   font-size: 1rem;
 }
-.publish-heading, .page-heading {
+.publish-heading {
   position: relative;
   min-height: 96px;
   padding-right: 144px;
@@ -1292,13 +1291,13 @@ main {
   main {
     padding: 0 18px 24px;
   }
-  .market-intro {
+  .campus-heading {
     gap: 12px;
     padding: 14px 0 10px;
     margin-bottom: 20px;
   }
   .campus-scene { width: 196px; }
-  .publish-heading, .page-heading {
+  .publish-heading {
     min-height: 78px;
     padding-right: 68px;
   }
@@ -1494,7 +1493,7 @@ main {
   }
 }
 @media (max-width: 520px) {
-  .market-intro {
+  .campus-heading {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
