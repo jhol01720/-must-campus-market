@@ -1,0 +1,37 @@
+command: .venv/bin/python -m pytest tests/enhanced -v -s
+env: {}
+============================= test session starts ==============================
+platform darwin -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 18 items
+
+tests/enhanced/test_web.py::test_real_trade_images_wish_close_and_replay PASSED
+tests/enhanced/test_web.py::test_v1_migration_and_restart PASSED
+tests/enhanced/test_web.py::test_input_and_identity_boundaries PASSED
+tests/enhanced/test_web.py::test_vision_jobs_and_manual_fallback PASSED
+tests/enhanced/test_web.py::test_matching_offline_stop_restart_and_price PASSED
+tests/enhanced/test_web.py::test_peer_late_reply_closes_connection PASSED
+tests/enhanced/test_web.py::test_closed_notice_survives_restart_and_save_failure PASSED
+tests/enhanced/test_web.py::test_expanded_pagination_and_reference_discard PASSED
+tests/enhanced/test_web.py::test_local_vision_refuses_cloud_and_ignores_paid_keys PASSED
+tests/enhanced/test_web.py::test_expired_upload_cleanup_retains_associated_images PASSED
+tests/enhanced/test_web.py::test_deal_roles_restart_and_competing_consents PASSED
+tests/enhanced/test_web.py::test_web_and_cli_can_agree_to_same_price PASSED
+tests/enhanced/test_web.py::test_inquiry_repricing_relist_and_restart PASSED
+tests/enhanced/test_web.py::test_handoff_cancel_completion_race PASSED
+tests/enhanced/test_web.py::test_local_signup_trade_and_restart PASSED
+tests/enhanced/test_web.py::test_cli_agrees_only_at_named_revised_price PASSED
+tests/enhanced/test_web.py::test_signup_migrates_existing_chat_and_supports_larger_user_ids PASSED
+tests/enhanced/test_web.py::test_twenty_buyers_current_agreement_and_replay CURRENT20: 20 distinct pending offers; 0 trades
+CURRENT20: same-price consents -> 1 reserved trade; 19 competing offers invalidated
+CURRENT20: repeated operation returns identical trade_id=1; total trades=1
+CURRENT20: seller completion rejected; buyer completion and repeat stable
+PASSED
+
+============================== 18 passed in 7.56s ==============================
+
+exit_code: 0

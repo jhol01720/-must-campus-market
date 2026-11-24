@@ -1,0 +1,20 @@
+COMMAND: ['make', 'all', 'udp-listener']
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/snapshot.c -o build/src/server/snapshot.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/market_runtime.c -o build/src/server/market_runtime.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/server.c -o build/src/server/server.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/connection.c -o build/src/server/connection.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/session.c -o build/src/server/session.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/market_store.c -o build/src/server/market_store.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/enhanced.c -o build/src/server/enhanced.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/deals.c -o build/src/server/deals.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/accounts.c -o build/src/server/accounts.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/common/frame.c -o build/src/common/frame.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/common/market_protocol.c -o build/src/common/market_protocol.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/common/net_io.c -o build/src/common/net_io.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/common/protocol.c -o build/src/common/protocol.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/common/udp_event.c -o build/src/common/udp_event.o
+cc -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic  build/src/server/snapshot.o build/src/server/market_runtime.o build/src/server/server.o build/src/server/connection.o build/src/server/session.o build/src/server/market_store.o build/src/server/enhanced.o build/src/server/deals.o build/src/server/accounts.o build/src/common/frame.o build/src/common/market_protocol.o build/src/common/net_io.o build/src/common/protocol.o build/src/common/udp_event.o  -o bin/mcm-server
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/client/client.c -o build/src/client/client.o
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/client/market_api.c -o build/src/client/market_api.o
+cc -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic  build/src/client/client.o build/src/client/market_api.o build/src/common/frame.o build/src/common/market_protocol.o build/src/common/net_io.o build/src/common/protocol.o build/src/common/udp_event.o  -o bin/mcm-client
+cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic  src/client/udp_listener.c src/common/udp_event.c src/common/market_protocol.c  -o bin/mcm-udp-listener

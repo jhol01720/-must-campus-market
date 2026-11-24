@@ -1,0 +1,18 @@
+command: npm --prefix web test
+env: {}
+started: 2026-11-24T11:40:15.791305
+
+> must-campus-market-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced/web
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  11:40:16
+   Duration  83ms (import 41%, transform 28%, tests 16%, worker 14%)
+
+
+exit_code: 0

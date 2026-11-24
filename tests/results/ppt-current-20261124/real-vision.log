@@ -1,0 +1,4 @@
+START real local model 宿舍台灯.jpg
+{"sample": "宿舍台灯.jpg", "sample_type": "provided real photo", "status": "passed", "draft": {"title": "复古台灯", "description": "黄红黑配色，复古设计，可调节灯头"}, "seconds": 20.25}
+START real local model TCP-IP Sockets in C 第2版.jpg
+{"sample": "TCP-IP Sockets in C 第2版.jpg", "sample_type": "provided real photo", "status": "passed", "draft": {"title": "TCP/IP Sockets", "description": "二手计算机编程书籍，封面有Morgan Kaufmann标志"}, "seconds": 4.58}

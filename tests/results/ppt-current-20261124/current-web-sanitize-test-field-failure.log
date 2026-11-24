@@ -1,0 +1,77 @@
+command: .venv/bin/python -m pytest tests/enhanced -v
+env: {"MCM_TEST_SERVER": "build/tests/server-sanitize"}
+started: 2026-11-24T11:42:00.351496
+============================= test session starts ==============================
+platform darwin -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 18 items
+
+tests/enhanced/test_web.py::test_real_trade_images_wish_close_and_replay PASSED [  5%]
+tests/enhanced/test_web.py::test_v1_migration_and_restart PASSED         [ 11%]
+tests/enhanced/test_web.py::test_input_and_identity_boundaries PASSED    [ 16%]
+tests/enhanced/test_web.py::test_vision_jobs_and_manual_fallback PASSED  [ 22%]
+tests/enhanced/test_web.py::test_matching_offline_stop_restart_and_price PASSED [ 27%]
+tests/enhanced/test_web.py::test_peer_late_reply_closes_connection PASSED [ 33%]
+tests/enhanced/test_web.py::test_closed_notice_survives_restart_and_save_failure PASSED [ 38%]
+tests/enhanced/test_web.py::test_expanded_pagination_and_reference_discard PASSED [ 44%]
+tests/enhanced/test_web.py::test_local_vision_refuses_cloud_and_ignores_paid_keys PASSED [ 50%]
+tests/enhanced/test_web.py::test_expired_upload_cleanup_retains_associated_images PASSED [ 55%]
+tests/enhanced/test_web.py::test_deal_roles_restart_and_competing_consents PASSED [ 61%]
+tests/enhanced/test_web.py::test_web_and_cli_can_agree_to_same_price PASSED [ 66%]
+tests/enhanced/test_web.py::test_inquiry_repricing_relist_and_restart PASSED [ 72%]
+tests/enhanced/test_web.py::test_handoff_cancel_completion_race PASSED   [ 77%]
+tests/enhanced/test_web.py::test_local_signup_trade_and_restart PASSED   [ 83%]
+tests/enhanced/test_web.py::test_cli_agrees_only_at_named_revised_price PASSED [ 88%]
+tests/enhanced/test_web.py::test_signup_migrates_existing_chat_and_supports_larger_user_ids PASSED [ 94%]
+tests/enhanced/test_web.py::test_twenty_buyers_current_agreement_and_replay FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_twenty_buyers_current_agreement_and_replay ________________
+
+env = (<fastapi.applications.FastAPI object at 0x10a9d6a50>, <stage4_support.Server object at 0x10aa257b0>, [<httpx.AsyncCli...ivate/var/folders/tz/gldn6g4s62dgg0gjxjwfgt3w0000gn/T/pytest-of-xuhaocheng/pytest-31/test_twenty_buyers_current_agr0'))
+
+    @pytest.mark.asyncio
+    async def test_twenty_buyers_current_agreement_and_replay(env):
+        """Twenty real C-backed buyers race on same-price consent, not accept."""
+        app, _, (seller, buyer, rival), _ = env
+        async with AsyncExitStack() as stack:
+            buyers = [buyer, rival]
+            for index in range(18):
+                client = await stack.enter_async_context(httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app),
+                    base_url="http://testserver", headers={"x-mcm-client": "web"}))
+                registered = await post(client, "/register", {
+                    "username": f"race_buyer_{index}", "password": "race-test-2026"})
+                assert registered.status_code == 201, registered.text
+                buyers.append(client)
+            item = await post(seller, "/items", {
+                "title": "并发交易验证台灯", "price_cents": 4000, "images": []})
+            assert item.status_code == 200, item.text
+            item_id = item.json()["item_id"]
+            gate = asyncio.Event()
+    
+            async def offer(client):
+                await gate.wait()
+                return await post(client, f"/items/{item_id}/offers", {"price_cents": 3800})
+    
+            tasks = [asyncio.create_task(offer(client)) for client in buyers]
+            gate.set()
+            offers = await asyncio.wait_for(asyncio.gather(*tasks), 20)
+            assert all(r.status_code == 200 for r in offers), [r.text for r in offers]
+            offer_ids = [r.json()["offer_id"] for r in offers]
+            assert len(set(offer_ids)) == 20
+            market = (await seller.get("/api/market")).json()
+>           assert len(market["offers"]) == 20 and not market["trades"]
+                       ^^^^^^^^^^^^^^^^
+E           KeyError: 'offers'
+
+tests/enhanced/test_web.py:763: KeyError
+=========================== short test summary info ============================
+FAILED tests/enhanced/test_web.py::test_twenty_buyers_current_agreement_and_replay
+======================== 1 failed, 17 passed in 11.41s =========================
+
+exit_code: 1

@@ -81,7 +81,7 @@ __pycache__/
 *.swp
 *.swo
 
-# B enhanced local dependencies and outputs
+# Local web dependencies and outputs
 web/node_modules/
 web/dist/
 web/*.tsbuildinfo

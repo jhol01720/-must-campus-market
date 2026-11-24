@@ -31,6 +31,9 @@ IO_FAULT_FLAGS = -include $(IO_FAULT_HEADER)
 .PHONY: all server server-objects check-common clean test-server test-session test-io test-network test-b integration check-contract test-protocol test-protocol-sanitize test test-sanitize
 .PHONY: client test-frame test-net-io test-client test-stage1
 all: server client
+.PHONY: test-core test-core-sanitize
+test-core: test-stage4
+test-core-sanitize: test-stage4-sanitize
 server: check-common bin/mcm-server
 client: bin/mcm-client
 server-objects: $(SERVER_OBJ)

@@ -1,5 +1,5 @@
-/* A owns this file only (plus docs/handoffs/stage3-a-delivery.md).
- * Build: make udp-listener. Contract: docs/stage3-interfaces.md.
+/* UDP listener originally delivered by A; integration recorded in docs/contributions.md.
+ * Build: make udp-listener. Protocol: docs/protocol.md.
  * Independent UDP listener: receive MCU3v1 datagrams and display events.
  * Stage3 A deliverable, S3-B1-20261118.
  */

@@ -1,3 +1,0 @@
-{"sample": "book", "status": "passed", "draft": {"title": "网络编程", "description": "绿色书本，封面印有NETWORK PROGRAMMING C/POSIX"}, "seconds": 29.24}
-{"sample": "lamp", "status": "passed", "draft": {"title": "台灯", "description": "白色台灯，简约设计，灯罩为米白色"}, "seconds": 4.86}
-{"sample": "mug", "status": "passed", "draft": {"title": "杯子", "description": "棕色陶瓷杯，圆形把手，无文字"}, "seconds": 4.4}

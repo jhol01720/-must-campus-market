@@ -1,0 +1,117 @@
+[
+  {
+    "check": "venv",
+    "command": [
+      "python3.12",
+      "-m",
+      "venv",
+      ".venv"
+    ],
+    "exit_code": 0,
+    "seconds": 1.65
+  },
+  {
+    "check": "python-install",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "-r",
+      "gateway/requirements.lock"
+    ],
+    "exit_code": 0,
+    "seconds": 6.47
+  },
+  {
+    "check": "npm-install",
+    "command": [
+      "npm",
+      "--prefix",
+      "web",
+      "ci"
+    ],
+    "exit_code": 0,
+    "seconds": 3.31
+  },
+  {
+    "check": "c-build",
+    "command": [
+      "make",
+      "all",
+      "udp-listener"
+    ],
+    "exit_code": 0,
+    "seconds": 2.01
+  },
+  {
+    "check": "web-build",
+    "command": [
+      "npm",
+      "--prefix",
+      "web",
+      "run",
+      "build"
+    ],
+    "exit_code": 0,
+    "seconds": 2.92
+  },
+  {
+    "check": "core-normal",
+    "command": [
+      "make",
+      "test-core"
+    ],
+    "exit_code": 0,
+    "seconds": 35.63
+  },
+  {
+    "check": "core-sanitize",
+    "command": [
+      "make",
+      "test-core-sanitize"
+    ],
+    "exit_code": 0,
+    "seconds": 68.5
+  },
+  {
+    "check": "web-api",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/enhanced",
+      "-v",
+      "-s"
+    ],
+    "exit_code": 0,
+    "seconds": 12.25
+  },
+  {
+    "check": "web-api-sanitize",
+    "command": [
+      "env",
+      "MCM_TEST_SERVER=build/tests/server-sanitize",
+      "MCM_TEST_CLIENT=build/tests/client-sanitize",
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/enhanced",
+      "-v",
+      "-s"
+    ],
+    "exit_code": 0,
+    "seconds": 12.23
+  },
+  {
+    "check": "frontend",
+    "command": [
+      "npm",
+      "--prefix",
+      "web",
+      "test"
+    ],
+    "exit_code": 0,
+    "seconds": 0.76
+  }
+]

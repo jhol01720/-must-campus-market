@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "HTTP homepage and production JS/CSS assets",
+    "seller and buyer login through real HTTP",
+    "inquiry, chat, repricing clears consent, stale agreement rejected, two-party reservation",
+    "only buyer completes handoff",
+    "cancel handoff and seller relists same item ID",
+    "launcher stops HTTP and C child processes",
+    "restart restores completed and cancelled transactions",
+    "launcher stops HTTP and C child processes"
+  ],
+  "result": "passed",
+  "base_url": "http://127.0.0.1:55969",
+  "data": "isolated temporary data"
+}

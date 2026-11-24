@@ -1,3 +1,0 @@
-cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic -MMD -MP -c src/server/server.c -o build/src/server/server.o
-cc -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic  build/src/server/snapshot.o build/src/server/market_runtime.o build/src/server/server.o build/src/server/connection.o build/src/server/session.o build/src/server/market_store.o build/src/server/enhanced.o build/src/common/frame.o build/src/common/market_protocol.o build/src/common/net_io.o build/src/common/protocol.o build/src/common/udp_event.o  -o bin/mcm-server
-make: Nothing to be done for `udp-listener'.

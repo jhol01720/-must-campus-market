@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xuhaocheng/Desktop/大四上/网络编程/project/must-campus-market-enhanced
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 1 item
+
+tests/enhanced/test_web.py::test_twenty_buyers_current_agreement_and_replay CURRENT20: 20 distinct pending offers; 0 trades
+CURRENT20: same-price consents -> 1 reserved trade; 19 competing offers invalidated
+CURRENT20: repeated operation returns identical trade_id=1; total trades=1
+CURRENT20: seller completion rejected; buyer completion and repeat stable
+PASSED
+
+============================== 1 passed in 3.66s ===============================

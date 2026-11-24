@@ -1,0 +1,15 @@
+[
+  {
+    "label": "current-web-final",
+    "exit_code": 0,
+    "env": {}
+  },
+  {
+    "label": "current-web-sanitize-final",
+    "exit_code": 0,
+    "env": {
+      "MCM_TEST_SERVER": "build/tests/server-sanitize",
+      "MCM_TEST_CLIENT": "build/tests/client-sanitize"
+    }
+  }
+]

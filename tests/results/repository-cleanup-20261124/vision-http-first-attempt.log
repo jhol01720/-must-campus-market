@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/private/tmp/mcm-demo-vision-smoke.py", line 66, in <module>
+    assert status['status']=='done',status
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 'failed', 'draft_id': 'cleanup-check', 'version': 1, 'result': None, 'error': '本地 Qwen 暂未生成合适的草稿，可以直接手填或重试'}

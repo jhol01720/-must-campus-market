@@ -1,7 +1,0 @@
-cc  -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/server -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic  tests/test_udp_listener_faults.c src/common/udp_event.c src/common/market_protocol.c  -o build/tests/udp-listener-faults
-tests/test_udp_listener_faults.c:67:12: error: unused function 'capture_fcntl' [-Werror,-Wunused-function]
-static int capture_fcntl(int fd,int cmd,...) {
-           ^
-1 error generated.
-make: *** [build/tests/udp-listener-faults] Error 1
-EXIT_CODE=2

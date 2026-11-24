@@ -1,0 +1,14 @@
+COMMAND: ['npm', '--prefix', 'web', 'test']
+
+> must-campus-market-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /private/var/folders/tz/gldn6g4s62dgg0gjxjwfgt3w0000gn/T/mcm-demo-clean-2402nqjk/web
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  19:47:17
+   Duration  107ms (transform 69%, import 17%, tests 7%, worker 6%)
+

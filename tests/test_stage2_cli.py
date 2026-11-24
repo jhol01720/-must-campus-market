@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mock acceptance for the business CLI; cannot pass on the login-only starter.
 
-Output markers are specified in docs/stage2-client-api.md. The simulator is
+Output markers are emitted by src/client/client.c. The simulator is
 independent of the C codecs. This is not production-server integration.
 """
 import re

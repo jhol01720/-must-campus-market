@@ -727,3 +727,80 @@ async def test_signup_migrates_existing_chat_and_supports_larger_user_ids(env):
     assert (await post(newcomer, "/items/1/offers", {"price_cents": 3500})).json()["buyer_id"] == 33
     await post(seller, "/offers/2/agree")
     assert (await post(newcomer, "/offers/2/agree")).json()["trade_id"] == 1
+
+
+@pytest.mark.asyncio
+async def test_twenty_buyers_current_agreement_and_replay(env):
+    """Twenty real C-backed buyers race on same-price consent, not accept."""
+    app, _, (seller, buyer, rival), _ = env
+    async with AsyncExitStack() as stack:
+        buyers = [buyer, rival]
+        for index in range(18):
+            client = await stack.enter_async_context(httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app),
+                base_url="http://testserver", headers={"x-mcm-client": "web"}))
+            registered = await post(client, "/register", {
+                "username": f"race_buyer_{index}", "password": "race-test-2026"})
+            assert registered.status_code == 201, registered.text
+            buyers.append(client)
+        item = await post(seller, "/items", {
+            "title": "并发交易验证台灯", "price_cents": 4000, "images": []})
+        assert item.status_code == 200, item.text
+        item_id = item.json()["item_id"]
+        gate = asyncio.Event()
+
+        async def offer(client):
+            await gate.wait()
+            return await post(client, f"/items/{item_id}/offers", {"price_cents": 3800})
+
+        tasks = [asyncio.create_task(offer(client)) for client in buyers]
+        gate.set()
+        offers = await asyncio.wait_for(asyncio.gather(*tasks), 20)
+        assert all(r.status_code == 200 for r in offers), [r.text for r in offers]
+        offer_ids = [r.json()["offer_id"] for r in offers]
+        assert len(set(offer_ids)) == 20
+        market = (await seller.get("/api/market")).json()
+        assert len(market["incoming"]) == 20 and not market["trades"]
+        assert all(o["state"] == 1 for o in market["incoming"])
+        print("CURRENT20: 20 distinct pending offers; 0 trades")
+
+        versions = []
+        for oid in offer_ids:
+            conversation = await seller.get(f"/api/offers/{oid}/conversation")
+            assert conversation.status_code == 200, conversation.text
+            versions.append(conversation.json()["version"])
+            response = await post(seller, f"/offers/{oid}/agree", {"version": versions[-1]})
+            assert response.status_code == 200 and response.json()["trade_id"] == 0, response.text
+        assert not (await seller.get("/api/market")).json()["trades"]
+        gate = asyncio.Event()
+        keys = [str(uuid.uuid4()) for _ in buyers]
+
+        async def agree(index):
+            await gate.wait()
+            return await post(buyers[index], f"/offers/{offer_ids[index]}/agree",
+                              {"version": versions[index]}, keys[index])
+
+        tasks = [asyncio.create_task(agree(i)) for i in range(20)]
+        gate.set()
+        results = await asyncio.wait_for(asyncio.gather(*tasks), 20)
+        assert sorted(r.status_code for r in results) == [200] + [409] * 19, [r.text for r in results]
+        winner = next(i for i, r in enumerate(results) if r.status_code == 200)
+        trade_id = results[winner].json()["trade_id"]
+        market = (await seller.get("/api/market")).json()
+        assert len(market["trades"]) == 1 and market["trades"][0]["trade_id"] == trade_id
+        assert market["trades"][0]["state"] == 2
+        assert sum(o["state"] == 2 for o in market["incoming"]) == 1
+        assert sum(o["state"] == 4 for o in market["incoming"]) == 19
+        print("CURRENT20: same-price consents -> 1 reserved trade; 19 competing offers invalidated")
+        replay = await post(buyers[winner], f"/offers/{offer_ids[winner]}/agree",
+                            {"version": versions[winner]}, keys[winner])
+        assert replay.status_code == 200 and replay.json() == results[winner].json()
+        assert len((await seller.get("/api/market")).json()["trades"]) == 1
+        print(f"CURRENT20: repeated operation returns identical trade_id={trade_id}; total trades=1")
+        assert (await post(seller, f"/trades/{trade_id}/complete")).status_code == 403
+        for _ in range(2):
+            completed = await post(buyers[winner], f"/trades/{trade_id}/complete")
+            assert completed.status_code == 200 and completed.json()["state"] == 3
+        final = (await seller.get("/api/market")).json()
+        assert len(final["trades"]) == 1 and final["trades"][0]["state"] == 3
+        print("CURRENT20: seller completion rejected; buyer completion and repeat stable")

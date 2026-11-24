@@ -1,0 +1,66 @@
+[
+  {
+    "label": "build-c",
+    "command": [
+      "make",
+      "all",
+      "udp-listener"
+    ],
+    "environment": {},
+    "started": "2026-11-24T11:40:44.038443",
+    "exit_code": 0,
+    "log": "build-c.log"
+  },
+  {
+    "label": "current-web",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/enhanced",
+      "-v"
+    ],
+    "environment": {},
+    "started": "2026-11-24T11:40:44.053458",
+    "exit_code": 0,
+    "log": "current-web.log"
+  },
+  {
+    "label": "core-normal",
+    "command": [
+      "make",
+      "test-stage4"
+    ],
+    "environment": {},
+    "started": "2026-11-24T11:40:48.690383",
+    "exit_code": 0,
+    "log": "core-normal.log"
+  },
+  {
+    "label": "core-sanitize",
+    "command": [
+      "make",
+      "test-stage4-sanitize"
+    ],
+    "environment": {},
+    "started": "2026-11-24T11:41:14.126200",
+    "exit_code": 0,
+    "log": "core-sanitize.log"
+  },
+  {
+    "label": "current-web-sanitize",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/enhanced",
+      "-v"
+    ],
+    "environment": {
+      "MCM_TEST_SERVER": "build/tests/server-sanitize"
+    },
+    "started": "2026-11-24T11:42:00.351496",
+    "exit_code": 1,
+    "log": "current-web-sanitize.log"
+  }
+]

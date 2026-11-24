@@ -1,0 +1,11 @@
+{
+  "result": "passed",
+  "sample": "tests/enhanced/fixtures/book.jpg (synthetic fixture)",
+  "draft": {
+    "title": "网络编程",
+    "description": "绿色书本，封面印有NETWORK PROGRAMMING C/POSIX"
+  },
+  "seconds": 7.64,
+  "model_weights": "reused already installed local Qwen weights",
+  "scope": "real local inference, not accuracy benchmark"
+}
