@@ -1,0 +1,10 @@
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./style.css";
+import "./marketplace.css";
+import "./conversation.css";
+import "./materials.css";
+import "./campus.css";
+import "./campus-integration.css";
+import "./corners.css";
+ReactDOM.createRoot(document.getElementById("root")!).render(<App />);

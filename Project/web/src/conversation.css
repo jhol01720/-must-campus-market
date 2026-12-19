@@ -1,0 +1,135 @@
+.workspace-dialog {
+  position: fixed; inset: 0; z-index: 51; overflow: auto;
+  --ink: #0b1b2d; color: var(--ink); display: flex; flex-direction: column; background: var(--canvas-grain) repeat var(--canvas); overscroll-behavior: contain;
+}
+.workspace-dialog .site-header { flex-shrink: 0; }
+.workspace-body {
+  width: 100%; flex: 1; display: flex; flex-direction: column;
+  padding: 16px max(clamp(16px, 4.5vw, 69px), calc((100% - 1398px) / 2)) 6px;
+}
+.workspace-navigation { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:42px; }
+.parent-link { align-self:start; padding:4px 0; margin-bottom:8px; color:var(--muted); }
+.workspace-navigation .parent-link { margin:0; align-self:center; }
+.workspace-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 28px; margin: 10px 16px 26px; }
+.workspace-title h2 { min-width: 0; margin: 0; font-size: 38px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.workspace-title h2:focus { outline: none; }
+.workspace-title > span { border-left: 2px solid var(--ink); padding-left: 22px; line-height: 1; font-size: 20px; font-weight: 350; letter-spacing: .035em; }
+.workspace-body > .bottom-note { margin-top: auto; min-height: 56px; }
+.workspace-body > :nth-last-child(2) { margin-bottom: 36px; }
+
+.deal-chat { display: grid; grid-template-columns: minmax(0,1.625fr) minmax(0,1fr); gap: 22px; align-items: stretch; }
+.message-pane, .handover-sheet { min-width: 0; border-radius: var(--radius-panel); }
+.message-pane { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--control-border); overflow: hidden; }
+.message-heading, .sheet-heading { display: flex; align-items: center; gap: 10px; min-height: 71px; padding: 8px 25px; }
+.message-heading { border-bottom: 1px solid var(--border); }
+.message-heading h3, .sheet-heading h3 { font-size: 28px; line-height: 1.35; font-weight: 500; letter-spacing: .045em; margin: 0 0 3px; }
+.message-heading > span, .message-author, .deal-messages time { color: var(--muted); }
+.contact-toggle { margin-left: auto; padding: 0; }
+.contact-panel:has(:not([hidden]) > button), .contact-panel:has([role="status"]) { padding: 4px 24px; }
+.contact-panel .text-button { margin-right: 16px; }
+.message-pane > .muted, .message-pane > .error { margin: 12px 24px; }
+
+.deal-messages {
+  flex: 0 1 auto; min-height: 0; max-height: clamp(350px, 50vh, 640px); overflow: auto;
+  margin: 0; list-style: none; display: flex; flex-direction: column; gap: 21px;
+  padding: 21px 4% 0 4.7%;
+}
+.deal-messages:empty { display: none; }
+.deal-messages li { min-width: 0; max-width: 85%; align-self: flex-start; }
+.deal-messages .own { align-self: flex-end; }
+.message-author, .deal-messages time { display: block; font-size: 18px; line-height: 1.55; padding-inline: 4px; }
+.message-author { margin-bottom: 5px; font-size: 20px; line-height: 1.4; font-weight: 350; }
+.deal-messages time { margin-top: 3px; padding-inline: 9px; font-weight: 350; }
+.own > .message-author, .own time { text-align: right; }
+.deal-messages p { width: fit-content; margin: 0; padding: 5px 17px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: white; color: var(--ink); font-size: 21px; line-height: 1.6; letter-spacing: .045em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.deal-messages .own p { background: var(--mint); border-color: transparent; }
+.deal-messages img, .deal-messages video { display: block; max-width: min(100%, 22rem); max-height: 16rem; object-fit: contain; }
+.deal-status { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; margin: 0; text-align: center; font-size: 18px; letter-spacing: .045em; color: var(--ink); }
+.deal-status::before, .deal-status::after { content: ""; width: 36px; height: 1px; background: var(--border); }
+.deal-compose { display: flex; align-items: center; gap: 15px; padding: 18px 15px 21px; margin-top: auto; border-top: 1px solid var(--border); }
+.deal-compose > input { min-width: 0; flex: 1; border-radius: var(--radius-card); border: 1px solid var(--border); padding: 6px 15px; background: var(--soft); color: var(--ink); }
+.deal-compose input, .deal-compose button { font-size: 19px; min-height: 44px; }
+.deal-compose button { padding: 4px 21px; border-radius: var(--radius-card); font-weight: 400; letter-spacing: .055em; }
+.deal-compose .secondary:disabled { color: var(--muted); border-color: var(--control-border); opacity: 1; }
+.attachment-trigger { position: relative; display: grid; place-items: center; width: 42px; height: 40px; flex-shrink: 0; color: var(--muted); }
+.attachment-trigger input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.attachment-trigger:focus-within { outline: 2px solid var(--ink); }
+.attachment-compose { padding-inline: 14px; }
+
+.handover-sheet { display: flex; flex-direction: column; background: var(--sheet-blue); padding: 0 16px 17px; }
+.sheet-heading { justify-content: space-between; padding: 8px 6px; }
+.handover-mark { width: 74px; height: 46px; margin-right: 14px; }
+.sheet-paper { min-width: 0; flex: 1; background: var(--paper); padding: 17px 17px 34px; border-radius: var(--radius-panel); display: flex; flex-direction: column; gap: 15px; overflow-wrap: anywhere; }
+.sheet-item { display: grid; grid-template-columns: minmax(0,42%) minmax(0,1fr); gap: 24px; align-items: center; }
+.sheet-photo { aspect-ratio: 1.66; overflow: hidden; background: var(--soft); border-radius: var(--radius-card); }
+.sheet-photo .product-image { object-fit: cover; }
+.sheet-photo .product-placeholder { min-height: 0; gap: 2px; font-size: 13px; }
+.sheet-photo .product-placeholder svg { height: 22px; }
+.sheet-item strong { font-size: 26px; line-height: 1.35; font-weight: 500; letter-spacing: .055em; }
+.sheet-item p, .sheet-footnote { font-size: 19px; margin: 3px 0 0; }
+.sheet-item p { font-weight: 350; letter-spacing: .025em; }
+.sheet-quote { display: flex; align-items: center; flex-wrap: wrap; column-gap: 32px; row-gap: 2px; }
+.sheet-quote > span { font-size: 20px; }
+.sheet-quote strong { font-size: 42px; font-weight: 500; line-height: 1.25; }
+.sheet-quote small { font-size: 19px; font-weight: 300; letter-spacing: .025em; margin-inline-end: .2em; vertical-align: .3em; }
+.sheet-quote .no-quote { font-size: 19px; font-weight: 400; }
+.quote-edit { margin-left: auto; color: var(--muted); }
+.sheet-confirmations { display: grid; gap: 7px; margin: 0; font-size: 19px; font-weight: 350; }
+.sheet-confirmations div, .sheet-confirmations dt { display: flex; align-items: center; gap: 18px; }
+.sheet-confirmations dt svg { width: 21px; height: 21px; }
+.sheet-confirmations div { justify-content: space-between; padding: 3px 18px 3px 15px; min-height: 38px; border-radius: var(--radius-control); background: var(--soft); }
+.sheet-confirmations dt { gap: 22px; }
+.sheet-confirmations div.confirmed { background: var(--accent-soft); }
+.sheet-confirmations dd { margin: 0; }
+.confirmed dd { color: #2c6153; }
+.sheet-paper .deal-price { padding-bottom: 0; }
+.sheet-paper .sheet-terms { gap: 2px; margin-top: 6px; padding-top: 7px; }
+.sheet-terms > strong { font-size: 22px; font-weight: 400; letter-spacing: .035em; }
+.sheet-paper dl:not(.sheet-confirmations) { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 44px; font-size: 19px; line-height: 1.55; letter-spacing: .02em; margin: 0; }
+.sheet-paper dl:not(.sheet-confirmations) dd { margin: 0; }
+.sheet-terms dt { font-weight: 500; }
+.terms-toggle { justify-self: start; font-size: 18px; letter-spacing: .05em; gap: 14px; padding: 8px 4px; color: var(--muted); }
+.terms-toggle span { font-size: 25px; line-height: 1; }
+.terms-full { display: grid; gap: 8px; }
+.sheet-paper > .primary { margin-top: auto; min-height: 51px; border-radius: var(--radius-card); font-size: 23px; font-weight: 400; letter-spacing: .055em; line-height: 1.4; padding: 8px 16px; }
+.sheet-footnote { text-align: center; font-size: 18px; letter-spacing: .05em; margin-top: -7px; margin-bottom: 8px; }
+.order-details .deal-chat section { border-top: 0; }
+@media (min-width: 761px) {
+  .workspace-title > span { margin-top: 5px; }
+  .sheet-item > :last-child { padding-block-end: 15px; }
+  .sheet-quote > span { align-self: start; padding-top: 4px; }
+}
+@media (min-width: 961px) {
+  .workspace-body > .deal-chat { min-height: clamp(640px, 70.12vh, 740px); }
+}
+@media (max-width: 960px) {
+  .message-heading, .sheet-heading { min-height: 58px; }
+  .handover-mark { width: 57px; height: 35px; margin-right: 0; }
+  .sheet-item { gap: 12px; }
+  .workspace-title h2 { font-size: 30px; }
+}
+@media (max-width: 760px) {
+  .workspace-body { padding-top: 12px; }
+  .sheet-item p, .sheet-footnote, .message-author, .deal-messages time { font-size: 14px; }
+  .workspace-title { margin: 8px 0 16px; gap: 8px 12px; }
+  .workspace-title h2 { font-size: 25px; }
+  .workspace-title > span { font-size: 15px; padding-left: 12px; }
+  .deal-chat { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .message-heading, .sheet-heading { padding: 6px 12px; }
+  .message-heading h3, .sheet-heading h3 { font-size: 21px; }
+  .deal-messages { max-height: 44vh; padding: 12px; gap: 12px; }
+  .deal-messages p, .sheet-confirmations, .sheet-paper dl:not(.sheet-confirmations) { font-size: 16px; }
+  .deal-status { font-size: 14px; padding: 14px 8px; gap: 7px; }
+  .deal-status::before, .deal-status::after { width: 16px; }
+  .deal-compose { padding: 9px; gap: 6px; }
+  .deal-compose input, .deal-compose button { font-size: 16px; }
+  .deal-compose button { padding-inline: 10px; }
+  .attachment-trigger { width: 28px; }
+  .handover-sheet { padding: 0 10px 10px; }
+  .sheet-paper { gap: 12px; padding: 12px; }
+  .sheet-item strong { font-size: 19px; }
+  .sheet-quote { column-gap: 10px; }
+  .sheet-quote > span { font-size: 16px; }
+  .sheet-quote strong { font-size: 30px; }
+  .sheet-paper > .primary { font-size: 17px; }
+}

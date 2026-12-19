@@ -1,0 +1,82 @@
+.dialog:has(.login-form) {
+  color: var(--ink);
+  background: var(--paper);
+  width: min(424px, calc(100vw - 28px));
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 14px 55px #182b4226;
+}
+.dialog:has(.login-form) .section-heading {
+  margin: 0 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dialog:has(.login-form) .section-heading h2 { font-size: 1.45rem; font-weight: 550; letter-spacing: .01em; }
+.dialog:has(.login-form) .icon-button { color: var(--muted); background: var(--soft); border-radius: 50%; width: 32px; height: 32px; }
+.dialog:has(.login-form) .icon-button svg { width: 17px; height: 17px; }
+.login-form { display: grid; gap: 15px; }
+.login-form .field { margin: 0; gap: 6px; font-size: .88rem; font-weight: 500; }
+.login-form .field input { min-height: 43px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--paper); box-shadow: none; }
+.login-form .field input:disabled { color: var(--muted); background: var(--soft); }
+.login-form .field input[autocomplete="one-time-code"] { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.login-form .primary { width: 100%; border: 1px solid var(--control-border); border-radius: var(--radius-control); min-height: 43px; background: var(--paper); color: var(--ink); font-weight: 550; }
+.login-form .primary:hover:not(:disabled) { color: var(--ink); background: var(--soft); box-shadow: none; }
+.login-form .text-button { justify-self: center; color: var(--muted); padding: 2px 5px; }
+.login-form .muted, .login-form .error { margin: 0; font-size: .85rem; }
+.dialog:has(.login-form) :focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+
+#campus-market .test-banner {
+  background:#fff2d6; color:#674717; border-bottom:1px solid #e7d5b1;
+  padding:7px 12px; text-align:center; font-size:13px;
+}
+#campus-market .test-banner strong { margin-right:12px; font-weight:650; }
+#campus-market .test-banner span { white-space:nowrap; }
+#campus-market .account-paper .login-form .auth-switch {
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr; margin:0; width:100%;
+}
+#campus-market .account-paper .login-form .auth-switch button {
+  min-height:36px; font-size:14px; padding-inline:4px;
+}
+#campus-market .account-paper .pass-input { position:relative; }
+#campus-market .account-paper .pass-input input { width:100%; padding-right:42px; }
+#campus-market .account-paper .pass-input button {
+  position:absolute; right:0; top:0; height:100%; width:40px; display:grid; place-items:center; color:var(--muted);
+}
+#campus-market .account-paper :is(.login-form,.field,.code-entry,.pass-input,.password-settings) { min-width:0; grid-template-columns:minmax(0,1fr); }
+#campus-market .account-paper .login-form .code-entry {
+  display:grid; gap:8px; grid-template-columns:minmax(0,1fr) auto; font-variant-numeric:tabular-nums;
+}
+#campus-market .account-paper .login-form .auth-submit { background:#224d62; color:white; border-color:#224d62; }
+#campus-market .account-paper .login-form .auth-submit:hover:not(:disabled) { background:#183949; }
+#campus-market .account-paper .login-form button:disabled {opacity:.58;cursor:default;}
+#campus-market .account-paper .auth-help { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#campus-market .account-paper .auth-help .small-link { padding:0; font-size:13px; color:#285c73; }
+#campus-market .account-paper .login-form :is(small, .auth-help span, .demo-accounts p) {
+  color:var(--muted); font-size:12px; line-height:1.55; overflow-wrap:anywhere;
+}
+#campus-market .account-paper .demo-accounts {
+  display:grid; gap:6px; padding:11px; border-radius:var(--radius-control); background:var(--canvas);
+}
+#campus-market .account-paper .demo-accounts div {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px;}
+#campus-market .account-paper .demo-accounts button {
+  background:white; border:1px solid var(--line); border-radius:var(--radius-control); font-size:13px; padding:6px 0;
+}
+#campus-market .account-paper .demo-accounts button[aria-pressed=true] {background:var(--mint); border-color:var(--accent);}
+#campus-market .account-paper .password-settings { display:grid; gap:10px; margin:16px 0; }
+#campus-market .account-paper .login-form + a { display:block; text-align:center; margin-top:15px; font-size:13px; }
+#campus-market .account-paper .sample-code button {margin-left:auto; padding:0 4px;}
+@media(max-width:440px){
+  #campus-market .account-paper .login-form .auth-switch button { font-size:13px; padding-inline:2px; }
+  #campus-market .account-paper .login-form input { font-size:16px; }
+  #campus-market .account-paper .login-form input::placeholder { font-size:13px; }
+  #campus-market .account-paper .login-form .code-entry button { padding-inline:8px; font-size:13px; }
+}
+#campus-market .account-paper .login-form .white-button:disabled {
+  background:var(--canvas); color:var(--muted); border-color:var(--line); opacity:1;
+  font-variant-numeric:tabular-nums; box-shadow:none;
+}
+@media(max-width:360px){
+  #campus-market .account-paper .login-form #auth-email[readonly] {font-size:13px;}
+}

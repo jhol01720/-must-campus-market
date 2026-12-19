@@ -1,0 +1,206 @@
+/* Campus interface, from the approved design. */
+#campus-market {color-scheme:light;--ink:#17364a;--muted:#506775;--line:#c8d6de;--paper:#fff;--canvas:#eff4f7;--blue:#dce7ed;--mint:#d2f2e0;--accent:#88b6ae;--accent-soft:#e3f6ed;--accent-border:#bedfcf;--mint-ink:var(--ink);--lift:0 5px 16px -7px #263f552c;--mesh-h:206;--mesh-s:23%;--mesh-light:hsl(var(--mesh-h) var(--mesh-s) 99%);--mesh-mid:hsl(var(--mesh-h) var(--mesh-s) 95%);--mesh-deep:hsl(var(--mesh-h) var(--mesh-s) 86%);--mesh:radial-gradient(ellipse at 8% 18%,var(--mesh-light) 2%,transparent 58%),radial-gradient(ellipse at 88% 5%,var(--mesh-deep) 0%,transparent 62%),radial-gradient(ellipse at 35% 110%,var(--mesh-light) 0%,transparent 52%),var(--mesh-mid);color:var(--ink);font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;}
+#campus-market * {box-sizing:border-box} #campus-market [hidden]{display:none!important}
+#campus-market :is(h1,h2,h3,p){margin:0;color:inherit} #campus-market button,#campus-market input,#campus-market select,#campus-market textarea{font:inherit;color:inherit}
+#campus-market button {border:0;background:none;padding:5px 8px;line-height:1.4}
+#campus-market :is(button,select):focus-visible {outline:2px solid #527b92;outline-offset:2px}
+#campus-market select,#campus-market input,#campus-market textarea {background:#fff;border:1px solid #bfcfd9;border-radius:var(--radius-control);padding:6px 9px;min-width:0;max-width:100%}
+#campus-market .campus-site {background:var(--canvas);border:1px solid var(--line);border-radius:var(--radius-panel);overflow:hidden}
+#campus-market .mast {display:flex;align-items:center;gap:8px 16px;min-height:51px;padding:8px clamp(10px,3%,30px);border-bottom:1px solid var(--line);background:linear-gradient(110deg,var(--mesh-light),var(--mesh-mid) 60%,var(--mesh-light));backdrop-filter:blur(12px);position:relative;z-index:1}
+#campus-market .wordmark {font-weight:680;font-size:20px;display:inline-flex;align-items:center;gap:4px;letter-spacing:.02em;padding:0}
+#campus-market .wordmark img {width:30px} #campus-market .wordmark span{color:var(--accent)}
+#campus-market nav {display:flex;gap:clamp(4px,1vw,16px);flex-wrap:wrap}
+#campus-market nav button {font-size:14px;position:relative;white-space:nowrap}
+#campus-market nav [aria-current="page"]:after,#campus-market .local-active:after{content:"";position:absolute;left:8px;right:8px;bottom:0;background:var(--accent);height:3px;border-radius:var(--radius-mark)}
+#campus-market .mast .bell{margin-left:auto;display:grid;place-items:center;width:30px}
+#campus-market .bell svg{width:18px}
+#campus-market .white-button,#campus-market .white-link {border:1px solid #9eb2c0;background:var(--paper);border-radius:var(--radius-control);padding:6px 12px;white-space:nowrap}
+#campus-market .screen {display:block;min-height:350px;padding:17px clamp(12px,3%,30px) 22px}
+#campus-market .hero-grid {display:grid;grid-template-columns:1.8fr 1fr;gap:10px;margin-bottom:13px}
+#campus-market .hero,#campus-market .subhero {background:var(--mesh);border:1px solid var(--line);border-radius:var(--radius-panel);overflow:hidden}
+#campus-market .hero {grid-row:span 2;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:155px;padding:18px}
+#campus-market .hero .title-art{width:74%;max-width:350px;z-index:1;margin:0}
+#campus-market .hero .school {width:39%;max-width:190px;align-self:flex-end;margin-top:6px}
+#campus-market .hero small {color:var(--muted);font-size:12px;position:relative;z-index:1;margin-top:6px}
+#campus-market .subhero {display:flex;text-align:left;align-items:center;justify-content:space-between;gap:12px;background:#fafcfdfa;padding:10px 15px;border-radius:var(--radius-card);box-shadow:var(--lift)}
+#campus-market .subhero strong{display:block;font-size:16px;font-weight:510} #campus-market .subhero span,#campus-market .meta{font-size:12px;color:var(--muted)}
+#campus-market .subhero .sub-icon{color:var(--ink);display:grid;place-items:center;background:var(--accent-soft);border-radius:var(--radius-control);width:32px;height:32px}
+#campus-market .ticker {display:flex;align-items:center;gap:8px;background:#ffffffa6;border-block:1px solid var(--line);padding:4px 7px;margin:10px 0;font-size:12px}
+#campus-market .ticker .tick-title{white-space:nowrap;font-weight:550;color:var(--ink)}
+#campus-market .tick-cut {min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+#campus-market .track {display:flex;width:max-content;animation:must-public-feed 22s linear infinite;will-change:transform}
+#campus-market .track span {padding-right:2em;white-space:nowrap;color:var(--muted)}
+@keyframes must-public-feed{to{transform:translateX(-50%)}}
+#campus-market .ticker:hover .track,#campus-market .ticker:focus-within .track,#campus-market .ticker[data-paused="true"] .track{animation-play-state:paused}
+#campus-market .ticker [data-pause]{min-width:38px;font-size:12px}
+#campus-market .controls,#campus-market .bar,#campus-market .actions {display:flex;gap:7px 12px;align-items:center;flex-wrap:wrap}
+#campus-market .controls{justify-content:space-between;margin:10px 0}
+#campus-market .region {display:flex;flex-wrap:wrap;gap:4px;padding:3px;background:#e8eef1;border:1px solid #d4dfe5;border-radius:var(--radius-card);box-shadow:var(--inset-edge)}
+#campus-market .region button{font-size:12px;border-radius:var(--radius-control);padding:5px 9px}
+#campus-market .region :is([aria-pressed="true"],label:has(input:checked)){background:#c9dbe5;box-shadow:var(--inset-active);font-weight:600}
+#campus-market .controls input {max-width:190px;box-shadow:inset 0 1px 3px #2b425111}
+#campus-market .bar {justify-content:space-between;margin-bottom:8px} #campus-market .bar button,#campus-market .local-active{position:relative} #campus-market .local-active{font-weight:600}
+#campus-market .goods {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#campus-market .good,#campus-market .pane {background:white;border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--lift);min-width:0}
+#campus-market .good {overflow:hidden} #campus-market .photo-button {display:block;width:100%;padding:0;overflow:hidden;position:relative}
+#campus-market .goods .photo-button img {display:block;width:100%;aspect-ratio:2.22;object-fit:cover;transition:transform .16s ease-out}
+@media(hover:hover) and (pointer:fine){#campus-market .photo-button{cursor:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAZCAYAAADE6YVjAAAAjElEQVR4nN2Uyw2AMAxDOwaDMAT7LwTiEMmCNG5+B7DUU+28RP2MYehUZPldkoLbfrxWGmYVL4E9AVqRFQ+FYLjKmwq5MxKYme+9SM7VEYNQEBpnHrYXhljXtwzSNknbmaC57Xa5O0pk+l+8BL1/VwmI/cJhEIPhhGkQwlCaJw1abea/oDaIgGbn931d0w4Ys9+yQaEAAAAASUVORK5CYII=") 9 9,zoom-in} #campus-market .photo-button:hover img{transform:scale(1.035)}}
+#campus-market .name-price {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#campus-market .good .item-text{display:block;width:100%;text-align:left;padding:9px 11px}
+#campus-market .name-price strong{font-size:16px;font-weight:450;overflow-wrap:anywhere}
+#campus-market .amount {white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:550;font-size:17px}
+#campus-market .amount small {font-weight:400;font-size:10px;letter-spacing:.06em}
+#campus-market .page-head {display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--mesh);padding:10px 17px;border-radius:var(--radius-card);min-height:86px;margin-bottom:13px}
+#campus-market .page-head h1 {font-size:clamp(20px,3vw,29px);font-weight:540;letter-spacing:.04em} #campus-market .page-head img{width:23%;max-width:157px}
+#campus-market .pair {display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:13px;align-items:start} #campus-market .pane {padding:14px}
+#campus-market h2{font-size:18px;font-weight:550;margin-bottom:9px} #campus-market h3{font-size:15px;font-weight:530}
+#campus-market .row{border-bottom:1px solid #dde5ea;padding:11px 0;min-width:0} #campus-market .row:last-child{border-bottom:none}
+#campus-market .row .actions,#campus-market .content-gap{margin-top:8px}
+#campus-market .blue-sheet {background:#dce7ef;padding:11px;border-radius:var(--radius-card);box-shadow:var(--lift)}
+#campus-market .sheet-title {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px} #campus-market .page-head img,#campus-market .hero .school,#campus-market .hero .title-art{mix-blend-mode:multiply}
+#campus-market .quote-item{display:grid;grid-template-columns:32% 1fr;gap:10px;align-items:center;margin-bottom:10px} #campus-market .composer{display:flex;gap:8px;width:100%;margin-top:9px} #campus-market .composer input{flex:1;width:4em}
+#campus-market .sheet-title h2{margin:0} #campus-market .sheet-title img{height:23px;width:auto;max-width:62px}
+#campus-market .paper {background:white;padding:13px;border-radius:var(--radius-control)} #campus-market .readout{font-size:29px;font-weight:540;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+#campus-market .state {padding:5px 9px;font-size:12px;background:#e9eef3;border-radius:var(--radius-small);margin:4px 0;color:#2d4a5e}
+#campus-market .yes {background:var(--accent-soft);color:var(--ink)} #campus-market .paper .white-button {width:100%;margin-top:9px}
+#campus-market .chat {display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:#f4f7f9;min-height:243px}
+#campus-market .bubble {max-width:88%;padding:7px 10px;border:1px solid #d9e2e8;border-radius:var(--radius-card);background:white}
+#campus-market .bubble.mine {align-self:flex-end;background:var(--mint);border-color:var(--accent-border)}
+#campus-market .field {display:grid;gap:4px;margin:8px 0;font-size:13px} #campus-market .field textarea {resize:vertical;min-height:58px}
+#campus-market .full-photo {display:block;width:100%;border-radius:var(--radius-control)} #campus-market .actions button,#campus-market .small-link{color:#2a526a}
+#campus-market .details {display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0 10px;font-size:13px}
+#campus-market .details dt{color:var(--muted)} #campus-market .details dd{margin:0}
+#campus-market .notice {padding:9px 12px;margin-bottom:10px;border-radius:var(--radius-control);background:var(--mint);color:var(--mint-ink)}
+#campus-market footer{display:flex;align-items:center;justify-content:space-between;margin:0 3%;padding:7px 0;border-top:1px solid var(--line);color:#476173;font-size:11px;letter-spacing:.07em}
+#campus-market footer span:last-child{display:flex;align-items:center;gap:8px} #campus-market footer img{height:24px;width:auto}
+#campus-market dialog {color:var(--ink);background:white;border:1px solid var(--line);border-radius:var(--radius-panel);width:min(89%,625px);padding:12px;box-shadow:0 18px 54px #233c5140}
+#campus-market dialog::backdrop{background:#53677940;backdrop-filter:blur(6px)}
+#campus-market .photo-dialog .bar{position:absolute;z-index:2;inset:17px 17px auto;padding:5px 7px 5px 13px;background:#f5f9fbd4;backdrop-filter:blur(12px);border:1px solid #fff9;border-radius:var(--radius-card);box-shadow:var(--lift)}
+#campus-market .lightbox-photo{position:relative;width:100%;display:block;padding:0;border-radius:var(--radius-control);overflow:hidden;touch-action:manipulation}
+#campus-market .lightbox-photo img{width:100%;display:block} #campus-market .optic {display:block;position:absolute;pointer-events:none;border-radius:50%;width:clamp(56px,14vw,98px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #fff9;background-repeat:no-repeat;box-shadow:inset 2px 2px 3px #fff9,inset -2px -2px 5px #7694a975,0 3px 9px #152f4140}
+#campus-market .optic::after{content:"";position:absolute;inset:2px;border-radius:50%;border-top:2px solid #fffa;border-right:2px solid #e3f1ff85}
+@media(max-width:630px){#campus-market .mast{gap:5px 8px;flex-wrap:wrap}#campus-market nav{order:3;width:100%}#campus-market .hero-grid{grid-template-columns:1.3fr 1fr}#campus-market .hero{padding:10px;min-height:135px}#campus-market .hero .title-art{width:98%}#campus-market .hero .school{width:61%}#campus-market .subhero{padding:8px;gap:3px}#campus-market .subhero .sub-icon{width:25px;height:25px}#campus-market .pair{grid-template-columns:1fr}#campus-market .goods{grid-template-columns:repeat(2,minmax(0,1fr))}#campus-market .controls input{max-width:100%}}
+@media(max-width:400px){#campus-market .goods{grid-template-columns:1fr}#campus-market .subhero strong{font-size:14px}#campus-market .subhero .sub-icon{display:none}}
+@media(pointer:coarse){#campus-market :is(button,input,select){min-height:44px}}
+@media(prefers-reduced-motion:reduce){#campus-market .track{animation:none}#campus-market .photo-button img{transition:none;transform:none!important}}
+#campus-market .page-head h1{width:fit-content;overflow-wrap:anywhere}
+#campus-market .page-head h1::after{content:"";display:block;width:1em;height:3px;margin:.22em 0 .15em;background:var(--accent);border-radius:var(--radius-mark)}
+#campus-market .back-btn{display:inline-flex;align-items:center;gap:5px;margin:0 0 9px;padding:3px 4px;color:var(--ink);font-size:13px}
+#campus-market .mint-tag{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--ink);border-radius:var(--radius-small)}
+#campus-market .mint-tag{display:inline-block;padding:2px 8px;font-size:12px}
+#campus-market .visibility{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+#campus-market .visibility legend{margin-bottom:4px;font-size:13px}
+#campus-market .visibility label{position:relative;display:flex;align-items:center;padding:5px 9px;border-radius:var(--radius-control);font-size:12px}
+#campus-market .visibility label:has(:focus-visible){outline:2px solid var(--muted);outline-offset:1px}
+#campus-market .visibility input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+#campus-market .field :is(input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#campus-market .track{min-width:200%}
+#campus-market .tick-group{display:flex;flex:1 0 auto;align-items:center;justify-content:space-around}
+#campus-market .ticker-entry{white-space:nowrap;color:var(--muted);padding:5px 13px}
+#campus-market .ticker-entry::before{content:"";display:inline-block;vertical-align:middle;width:5px;height:5px;background:var(--accent);margin-right:7px}
+#campus-market .ticker-entry:is(:hover,:focus-visible){text-decoration:underline;color:var(--ink)}
+#campus-market .ticker:active .track{animation-play-state:paused}
+#campus-market .tick-cut:focus-within{mask-image:none}
+#campus-market .card-link{display:block;width:100%;height:100%;padding:0;text-align:left}
+#campus-market .card-link:focus-visible{outline-offset:-3px}
+#campus-market .tile-photo{display:block;width:100%;aspect-ratio:2.22;object-fit:cover}
+#campus-market .tile-info{display:block;padding:9px 11px}
+#campus-market .tile-info .meta{display:block;margin-top:3px}
+#campus-market .search-empty{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px}
+#campus-market .search-empty p{margin:5px 0 10px;color:var(--muted)}
+#campus-market .mast .bell{position:relative}
+#campus-market .red-dot,#campus-market .has-pending::after{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bf4148}
+#campus-market .has-pending::after{content:"";position:absolute;top:1px;right:2px;box-shadow:0 0 0 2px var(--paper)}
+#campus-market .chat .bar{width:100%;margin:0}
+#campus-market .chat .bar h2{margin:0}
+#campus-market .composer{align-items:flex-end}
+#campus-market .composer .field{flex:1;min-width:0;margin:0}
+#campus-market .composer input{width:100%}
+#campus-market .sheet-title img{max-height:20px}
+#campus-market .details dd,#campus-market .bubble,#campus-market .row,#campus-market .page-head>div{overflow-wrap:anywhere;min-width:0}
+#campus-market .page-head>img{flex:none}
+#campus-market .blue-sheet .readout{font-weight:500}
+@media(hover:hover) and (pointer:fine){
+  #campus-market :is(button:not(.photo-button):not(.lightbox-photo):enabled,a[href],select,label:has(input[type=radio])){cursor:pointer}
+  #campus-market .lightbox-photo{cursor:crosshair}
+  #campus-market .card-link:hover .name-price strong,#campus-market .small-link:hover,#campus-market .back-btn:hover{text-decoration:underline}
+  #campus-market .white-button:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-border)}
+}
+@media(prefers-reduced-motion:no-preference){#campus-market .white-button:active{transform:scale(.985)}}
+@media(prefers-reduced-motion:reduce){#campus-market .tick-cut{overflow-x:auto;mask-image:none}#campus-market .tick-group[aria-hidden]{display:none}}
+@media(pointer:coarse){#campus-market :is(.field input,.field textarea,.field select,[data-search]){font-size:16px}#campus-market .visibility input{min-height:auto}}
+
+#campus-market .group-stack{display:grid;gap:14px}
+#campus-market .grouped-list>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:3px}
+#campus-market .grouped-list>header h2{margin:0}
+#campus-market .group-total{color:var(--muted);font-variant-numeric:tabular-nums}
+#campus-market .grouped-list>.meta{padding:13px 0 3px}
+#campus-market .row-title{padding:1px 0;text-align:start}
+#campus-market .wish-meta{display:flex;align-items:center;gap:8px;margin:5px 0}
+#campus-market .grouped-list .actions{gap:4px 10px}
+#campus-market .grouped-list .small-link{padding-inline:0}
+#campus-market .notice{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#campus-market .dismiss{flex:none;font-size:20px;line-height:1;border-radius:var(--radius-small);padding:5px 8px}
+#campus-market .dismiss:hover{background:var(--accent-soft)}
+#campus-market .auth-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(14px,4vw,44px);align-items:start}
+#campus-market .auth-layout .region{width:fit-content;margin-bottom:12px}
+#campus-market .auth-note{border-left:3px solid var(--accent);padding:0 12px}
+#campus-market .auth-note p{color:var(--muted);margin-top:4px;font-size:13px}
+#campus-market .sample-code{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--accent-soft);border-radius:var(--radius-small)}
+#campus-market .sample-code strong{letter-spacing:.12em;font-variant-numeric:tabular-nums}
+#campus-market .sample-code small{color:var(--muted)}
+#campus-market .form-error:not(:empty){margin:7px 0;color:#893e3e}
+#campus-market .inventory-section{grid-column:1/-1;min-width:0}
+#campus-market .account-nav{font-size:13px;white-space:nowrap}
+@media(max-width:630px){#campus-market .auth-layout{grid-template-columns:minmax(0,1fr)}}
+
+#campus-market .account-paper{max-width:424px;margin:clamp(17px,3vw,32px) auto;padding:clamp(17px,3.5vw,29px);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:0 6px 24px #0000000b}
+#campus-market .account-paper header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+#campus-market .account-paper header img{width:72px;max-height:36px;object-fit:contain}
+#campus-market .account-paper h1{font-size:23px;font-weight:550;letter-spacing:.01em}
+#campus-market .account-paper form{display:grid;gap:14px}
+#campus-market .account-paper .region{margin:0 0 16px}
+#campus-market .account-paper .field{margin:0;gap:6px;font-weight:500}
+#campus-market .account-paper input{min-height:43px;border:1px solid var(--line);border-radius:var(--radius-control);color:var(--ink)}
+#campus-market .account-paper input[readonly]{background:var(--canvas);color:var(--muted)}
+#campus-market .account-paper input:focus-visible,#campus-market .account-paper button:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+#campus-market .account-paper .actions{display:grid;text-align:center;gap:7px}
+#campus-market .account-paper .white-button{min-height:43px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-control);font-weight:550}
+#campus-market .account-paper .white-button:hover{background:var(--canvas)}
+#campus-market .account-paper .small-link{color:var(--muted);justify-self:center}
+#campus-market .account-paper .sample-code{background:var(--accent-soft);color:var(--ink)}
+#campus-market .account-paper .form-error:empty{display:none}
+#campus-market .account-paper .auth-caption{color:var(--muted);margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px}
+#campus-market .account-paper .mint-tag{background:var(--accent-soft);color:var(--ink);border-color:var(--line)}
+
+#campus-market{
+  --inset-edge:inset 1px 2px 4px #28495e17,inset -1px -1px 2px #ffffffb3;
+  --inset-active:inset 1px 2px 4px #3c5b7026,inset -1px -1px 2px #ffffffa3;
+  --lift:0 2px 4px -3px #233d521c,0 12px 24px -19px #233d5257;
+  --glass-edge:inset 0 1px 0 #ffffffd9,inset 1px 0 0 #ffffff85,inset -1px -1px 0 #879dad33;
+  --glass-sheen:linear-gradient(125deg,#ffffffae,#ffffff14 35%,#dbe6ed26 70%,#ffffff73);
+}
+#campus-market .mast,#campus-market .ticker{
+  background-color:#f5f8faed;background-image:var(--glass-sheen);
+  box-shadow:var(--glass-edge),var(--lift);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+#campus-market :is(.hero,.subhero){background-image:var(--glass-sheen),var(--mesh);box-shadow:var(--glass-edge),var(--lift)}
+#campus-market :is(.blue-sheet,.account-paper,.photo-dialog){background-image:var(--glass-sheen);box-shadow:var(--glass-edge),var(--lift)}
+#campus-market :is(.field input,.field textarea,.field select,.composer input,[data-search]){box-shadow:var(--inset-edge)}
+#campus-market .white-button{box-shadow:inset 0 1px 0 #fff,0 2px 4px -2px #2e495638}
+#campus-market .white-button:not(:disabled):active{box-shadow:var(--inset-active)}
+#campus-market .region{width:fit-content;max-width:100%}
+#campus-market .region button{white-space:nowrap}
+@media (hover:hover){
+  #campus-market .region [aria-pressed="false"]:hover{background:#f5f8fa}
+}
+@media(min-width:740px){
+  #campus-market .group-stack{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+}
+@media(pointer:coarse){
+  #campus-market .region :is(button,label){min-height:40px}
+}
+@media(prefers-reduced-transparency:reduce){
+  #campus-market .mast,#campus-market .ticker{background-color:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+}

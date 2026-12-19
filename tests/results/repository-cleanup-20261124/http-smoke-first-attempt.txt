@@ -1,1 +1,0 @@
-首次 HTTP 验证脚本在已发出登录请求的 httpx.Client 上再次进入 with，抛出 RuntimeError: Cannot open a client instance more than once。改为 contextmanager 显式 finally 关闭客户端后完整通过；未修改生产代码。

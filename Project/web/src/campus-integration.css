@@ -1,0 +1,261 @@
+html { background: #eff4f7; }
+#campus-market { margin: 0; background: var(--canvas); }
+#campus-market #root { display: block; min-height: 100vh; }
+#campus-market .campus-site { min-height: 0; }
+#campus-market .screen { width: auto; max-width: none; margin: 0; }
+
+#campus-market .mast { width: auto; max-width: none; }
+#campus-market .mast .wordmark { background: transparent; box-shadow: none; }
+#campus-market .mast .wordmark img { height: auto; }
+#campus-market .mast .bell { box-shadow:none; border-radius:0; }
+#campus-market .page-dialog { position:fixed; inset:0; z-index:52; overflow:auto; padding:0; background:var(--canvas); border:0; }
+#campus-market .page-actions { display:flex; align-items:center; justify-content:space-between; }
+#campus-market .close-page { color:var(--muted); line-height:1; border-radius:var(--radius-small); }
+#campus-market .site-more { position:relative; }
+#campus-market .search-tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+#campus-market .extra-filters { position:relative; margin:0; }
+#campus-market .extra-filters summary { padding:4px; min-width:0; min-height:0; font-size:12px; background:transparent; }
+#campus-market .catalog-layout .search-tools{min-width:0;max-width:100%}
+#campus-market .extra-filters[open]{min-width:0}
+#campus-market .extra-filters[open] .filter-fields{gap:12px 16px;padding:12px;margin-top:4px;background:var(--paper)}
+#campus-market .extra-filters[open] .filter-fields :is(.field,.budget-section){font:inherit;min-width:0}
+#campus-market .filter-fields .region-chip{font:inherit}
+#campus-market .filter-fields .price-filter{padding:0;border:0;box-shadow:none;gap:4px}
+#campus-market .filter-fields .price-filter input{min-width:0;width:98px}
+#campus-market .filter-fields .budget-section label{margin-bottom:4px}
+#campus-market .filter-fields .budget-section .price-filter+label{margin-top:8px}
+#campus-market .search-tools [data-search] { font-size:14px; }
+#campus-market .product-grid { padding:0; margin:0; }
+#campus-market .good img.tile-photo { aspect-ratio:1.5; object-fit:contain; background:#f3f4f2; }
+#campus-market .good .product-placeholder { display:grid; align-content:center; justify-items:center; gap:4px; height:auto; }
+#campus-market .segment-bar { background:var(--segment-track); }
+#campus-market :is(.primary,.secondary):not(.subhero) { min-height:0; line-height:1.4; color:var(--ink); background:var(--paper); border:1px solid #9eb2c0; border-radius:var(--radius-control); padding:6px 12px; font-weight:400; }
+#campus-market :is(.primary,.secondary):not(:disabled):hover { border-color:var(--accent); }
+#campus-market .market-layout { display:block; }
+#campus-market .market-sidebar { width:auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; background:transparent; padding:0; }
+#campus-market .city-filter { margin:0; }
+#campus-market .full-photo { object-fit:contain; }
+#campus-market .detail-images img { display:block; width:100%; border-radius:var(--radius-control); }
+
+#campus-market .region button { min-height:0; }
+#campus-market .back-btn { letter-spacing:normal; }
+#campus-market .account-paper form { gap:14px; }
+#campus-market .account-paper .region { max-width:100%; }
+#campus-market .screen > .welcome { margin:0; }
+#campus-market .content-gap { margin-top:12px; }
+#campus-market :is(.move-section,.case-panel,.incident-detail,.wanted-panel,.order-terms) { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-card); padding:14px; box-shadow:var(--lift); }
+@media(pointer:coarse){#campus-market .region button{min-height:40px}}
+#campus-market .thread-messages{display:flex;flex-direction:column;gap:12px;width:100%;max-height:55vh;overflow:auto;margin:0;padding:0;list-style:none}
+#campus-market .thread-messages:empty{display:none}
+#campus-market .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#campus-market .chat .contact-panel:empty{display:none}
+#campus-market .role-states{margin:4px 0}
+#campus-market .role-states .state{display:flex;align-items:center;gap:4px}
+#campus-market .role-states dt{display:inline-flex;align-items:center;gap:6px}
+#campus-market .role-states dd{margin:0}
+#campus-market .paper .primary{width:100%;margin-top:9px}
+#campus-market .quote-block{position:relative}
+#campus-market .quote-block .quote-edit{position:absolute;right:0;bottom:3px}
+#campus-market .chat .attachment-trigger{width:32px;height:32px;line-height:1;position:relative;display:grid;place-items:center;cursor:pointer}
+#campus-market .chat .attachment-trigger input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#campus-market .chat .attachment-trigger svg{width:18px}
+#campus-market .publish-fields,#campus-market .publish-media{min-width:0;width:auto;margin:0}
+#campus-market .publish-preview .product-card{max-width:none;width:100%;box-shadow:none;border:0}
+#campus-market .publish-preview .product-image{width:100%;aspect-ratio:2.22;object-fit:cover}
+#campus-market .publish-media .publish-photos{margin:14px 0 0}
+#campus-market .publish-photos .photo-grid{min-height:0}
+#campus-market .publish-submit{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#campus-market .publish-submit .full{width:auto}
+#campus-market .wanted-workspace{display:block;min-width:0;border:0;padding:0;margin:0}
+#campus-market .wanted-list{display:block}
+#campus-market .back-btn{display:inline-block}
+#campus-market .content-gap{margin-top:8px}
+
+/* Match the heading metrics of the approved canvas; inputs and body copy use the system text face. */
+#campus-market :is(h1,h2,h3){font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol"}
+#campus-market h1{line-height:1.333333}
+#campus-market h2{line-height:1.4}
+#campus-market h3{line-height:1.5}
+#campus-market .hero h1{font-size:24px;font-weight:600;letter-spacing:normal}
+#campus-market main.screen>:nth-last-child(2){margin-bottom:0}
+#campus-market main.screen>.page-head{margin-bottom:13px}
+#campus-market main.screen>.controls{margin-bottom:10px}
+#campus-market main.screen>.back-btn{margin-bottom:9px}
+#campus-market .thread-messages{align-items:flex-start}
+#campus-market .chat .contact-panel:not(:has([role=status])):has([hidden]){display:none}
+#campus-market .chat .contact-panel:has(div:not([hidden])>button){display:block}
+#campus-market .account-paper header h2{font-size:23px;font-weight:550;letter-spacing:.01em;line-height:1.3333;margin:0}
+#campus-market .screen>.page-actions{margin-bottom:0}
+#campus-market .page-actions .close-page:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#campus-market .move-form-fields{border:0;padding:0;margin:0;min-width:0}
+#campus-market .move-form-fields,.order-details{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:13px;align-items:start}
+#campus-market .order-details>section:last-child:has(.conversation-pair){grid-column:1/-1}
+#campus-market .pane .row-title{font-weight:inherit}
+@media(max-width:630px){#campus-market .move-form-fields,#campus-market .order-details{grid-template-columns:minmax(0,1fr)}#campus-market .move-form-fields>*{grid-column:1!important;grid-row:auto!important}}
+#campus-market .publish-pair .publish-fields{grid-column:auto;grid-row:auto}
+#campus-market .publish-fields>.field{display:grid;margin:9px 0;font:inherit;gap:4px}
+#campus-market .publish-fields>.field :is(input,textarea,select){font:inherit;padding:6px 9px}
+#campus-market .publish-fields .counter:not(.error){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#campus-market .publish-media .publish-photos{border:0;background:transparent;box-shadow:none;padding:0}
+#campus-market .publish-media .no-photos .upload-tile{min-height:140px;aspect-ratio:2.22}
+#campus-market .publish-options{margin:8px 0;color:var(--muted)}
+#campus-market .publish-options summary,#campus-market .report-options summary,#campus-market .terms-disclosure summary{width:fit-content;cursor:pointer;padding:4px 0;color:#2a526a}
+#campus-market .publish-submit{margin-top:10px;border:0;padding:0}
+#campus-market .report-options{margin-top:9px}
+#campus-market .hero .title-art{vertical-align:-1px}
+#campus-market .manage-photos:has(.no-photos)>summary{display:none}
+#campus-market .manage-photos>summary{font-size:13px;color:var(--muted);width:fit-content;cursor:pointer;margin-top:8px}
+#campus-market .staff-mast .white-button{margin-left:auto}
+#campus-market .publish-submit{justify-content:flex-start;flex-direction:row}
+#campus-market .move-form{max-width:none;margin:0}
+#campus-market .move-batch-form .pane>.move-section{box-shadow:none;background:transparent;margin:9px 0;padding:9px;border:1px solid var(--line)}
+#campus-market .renew-form .pair>fieldset{margin:0;min-width:0}
+#campus-market .case-panel .field{max-width:100%}
+
+#campus-market .sheet-condition{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#campus-market .sheet-condition .terms-disclosure{margin:0;font-size:12px}
+#campus-market .sheet-condition .terms-disclosure[open]{flex-basis:100%}
+#campus-market .sheet-condition .terms-disclosure summary{padding:0}
+#campus-market .item-entry,#campus-market .publish-media{position:relative}
+#campus-market .item-entry .field{font:13px/1.5 system-ui,"PingFang SC",sans-serif;margin:8px 0;gap:4px}
+#campus-market .item-entry .field :is(select,input,textarea){width:100%;font:inherit;line-height:1.5;min-height:0}
+#campus-market .item-entry .field textarea{min-height:58px}
+#campus-market .item-entry .counter:not(.error){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#campus-market .item-entry .entry-actions{margin-top:8px}
+#campus-market .role-states+.sheet-condition .details{margin-top:4px}
+
+#campus-market .wanted-detail { display:block; max-width:none; }
+#campus-market .wanted-detail .section-heading { margin:0; }
+#campus-market .wanted-detail .details dd { white-space:pre-wrap; overflow-wrap:anywhere; }
+#campus-market .search-summary { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+#campus-market .search-summary button { min-height:0; padding:3px 6px; }
+#campus-market .exchange-row .actions { margin:0; }
+#campus-market .meeting-panel { background:transparent; border:0; border-radius:0; padding:0; box-shadow:none; }
+#campus-market .meeting-panel>h3 { display:none; }
+#campus-market .incident-panel:has(.report-evidence) { background:transparent; border:0; box-shadow:none; padding:0; }
+#campus-market .report-evidence { font-size:13px; }
+#campus-market .report-evidence>summary { cursor:pointer; }
+#campus-market .incident-form>.white-button { justify-self:start; }
+
+.page-dialog .screen:has(> .sent-notice) { display:flex; flex-direction:column; }
+.page-dialog .screen:has(> .sent-notice) > .page-actions { order:0; }
+.page-dialog .screen > .sent-notice { order:1; }
+.page-dialog .screen:has(> .sent-notice) > .page-head { order:2; }
+.page-dialog .screen:has(> .sent-notice) > .conversation-pair { order:3; }
+.renew-fields { margin: 4px 0 8px; }
+.renew-fields summary { width:fit-content; cursor:pointer; }
+
+.rental-form { display: grid; gap: .8rem; }
+.rental-form label { display: grid; gap: .25rem; }
+.rental-form fieldset { display: flex; flex-wrap: wrap; gap: .75rem; border: 0; padding: 0; }
+.rental-form details > label { margin-block: .6rem; }
+.rental-form dl { display: grid; gap: .25rem .75rem; grid-template-columns: max-content minmax(0, 1fr); margin: 0; }
+.rental-form dd { margin: 0; }
+.rental-photo { width: min(10rem, 100%); aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); }
+.rental-card { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem; }
+.rental-card > div { flex: 1 1 16rem; }
+/* Keep controls in normal flow. The same button stays under the pointer. */
+#campus-market .account-nav{max-width:174px;overflow:hidden;text-overflow:ellipsis}
+#campus-market .nickname-settings .bar{flex-wrap:wrap;overflow-wrap:anywhere}
+#campus-market .nickname-settings form{display:grid;gap:8px;margin-top:9px}
+#campus-market .nickname-settings small,#campus-market .other-login summary{color:#365c72;font-size:13px}
+#campus-market .other-login summary,#campus-market .publish-preview summary,#campus-market .student-check summary,
+#campus-market .batch-row>summary,#campus-market .batch-extras>summary{cursor:pointer;padding:6px 0}
+#campus-market .good:has(.edit-listing){display:flex;flex-direction:column}
+#campus-market .good:has(.edit-listing) .card-link{height:auto;flex:1}
+#campus-market .edit-listing{color:#185b50;border-top:1px solid var(--line);width:100%;padding:10px;background:#effaf6;font-weight:600}
+#campus-market .publish-pair{align-items:start}
+#campus-market .publish-pair .publish-preview{margin-bottom:9px}
+#campus-market .publish-preview summary{color:#295069;font-size:14px}
+#campus-market .publish-media .publish-photos{margin-top:0}
+#campus-market .publish-media .no-photos .upload-tile{min-height:104px;aspect-ratio:auto}
+#campus-market .publish-media .photo-help{margin-bottom:0}
+#campus-market .student-check:empty{display:none}
+#campus-market .media-verification.student-check{overflow-wrap:anywhere;min-width:0}
+#campus-market .student-check video{max-width:100%}
+#campus-market .listing-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:0 12px}
+#campus-market .listing-fields .field{min-width:0;margin-block:6px}
+#campus-market .listing-fields .field:only-child{grid-column:1/-1}
+#campus-market .item-entry .field :is(input,textarea,select),#campus-market .publish-media select{min-height:38px;font-size:14px;min-width:0}
+#campus-market .item-entry .field textarea{min-height:66px}
+#campus-market .entry-actions[hidden]{display:none}
+#campus-market .entry-actions>.white-button{background:#18584f;color:white;border-color:#18584f;min-height:42px}
+#campus-market .entry-actions>.white-button:disabled{opacity:.55}
+#campus-market .publication-status{display:grid;justify-items:start;gap:10px;color:#6b451e;background:#fff4de;padding:14px;border-radius:10px;overflow-wrap:anywhere}
+#campus-market .trades-heading{align-items:center}
+#campus-market .trades-heading>:first-child{flex:1}
+#campus-market .batch-row{border-top:1px solid var(--line);margin:8px 0;min-width:0;overflow-wrap:anywhere}
+#campus-market .batch-row>summary{font-weight:600;padding:11px 0}
+#campus-market .custom-deadline{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}
+#campus-market .custom-deadline input{width:auto}
+#campus-market .batch-extras{align-self:end;font-size:13px}
+#campus-market .batch-common,#campus-market .batch-items{min-width:0}
+@media(max-width:760px){
+ #campus-market .account-nav{max-width:105px}
+ #campus-market .account-nav .hello{display:none}
+ #campus-market .publish-pair .field :is(input,select,textarea){min-height:42px;font-size:16px}
+ #campus-market .entry-actions>.white-button{flex-basis:100%;min-height:45px}
+ #campus-market .entry-actions{justify-content:center;gap:10px}
+ #campus-market .publish-pair .listing-fields select{padding-inline:6px;font-size:14px}
+}
+@media(max-width:400px){#campus-market .account-nav{max-width:80px}}
+
+#campus-market .sample-photos {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:13px}
+#campus-market .sample-photos>span {color:var(--muted);margin-right:2px}
+#campus-market .sample-photos button {display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 7px 4px 4px;background:#fff;border:1px solid #c5d8df;color:#14384c;border-radius:10px;font-size:13px}
+#campus-market .sample-photos button:hover {background:#edf9f6;border-color:#60a79b}
+#campus-market .sample-photos img {width:26px;height:28px;border-radius:6px;object-fit:contain;background:#f3f4f2}
+#campus-market .photo-tile img, #campus-market .move-photos img, #campus-market .rental-photo {object-fit:contain;background:#f3f4f2}
+@media(max-width:370px){#campus-market .sample-photos>span{width:100%}}
+#campus-market .entry-title{margin:0;flex-wrap:wrap;gap:2px 10px}
+#campus-market .entry-title h2{margin:0}
+#campus-market .assist-toggle,#campus-market .assist-feedback{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.5}
+#campus-market .assist-toggle{min-height:36px;cursor:pointer}
+#campus-market .assist-toggle input{width:17px;height:17px;margin:0;accent-color:#18574d}
+#campus-market .assist-feedback{color:#415f72;margin-bottom:4px}
+
+#campus-market .mast .wordmark + .account-nav{margin-left:auto}
+#campus-market .hero-grid .hero:only-child{grid-column:1/-1}
+#campus-market .hero-grid .hero:only-child .school{position:absolute;right:5%;bottom:14%;width:29%}
+#campus-market .hero-grid .hero:only-child .title-art{width:62%}
+#campus-market .hero-grid .hero:only-child small{max-width:60%}
+#campus-market .clear-filters{text-decoration:underline;text-underline-offset:3px}
+#campus-market :is(input,textarea,summary,a):focus-visible{outline:2px solid #286c76;outline-offset:2px}
+@media(max-width:630px){
+  #campus-market :is(.small-link,.back-btn,summary,.mast button,.region button){min-height:36px}
+  #campus-market .hero-grid .hero:only-child{min-height:122px}
+}
+
+#campus-market .rental-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#campus-market .rental-form :is(fieldset,label,details){min-width:0}
+#campus-market .rental-form fieldset{margin:0 0 8px}
+#campus-market .rental-form fieldset label{flex:1 1 195px}
+#campus-market .rental-form :is(input,textarea,select){width:100%;min-height:38px}
+
+#campus-market .catalogue .welcome{margin-top:12px}
+#campus-market .pane>.meta+.white-button{margin-top:10px}
+#campus-market :is(.rental-form,.pane) > button.primary[type=submit],#campus-market .welcome .primary{background:#18574d;color:white;min-height:40px}
+#campus-market .search-empty h3{overflow-wrap:anywhere}
+@media(max-width:630px){
+  #campus-market .catalog-layout .search-tools{width:100%}
+  #campus-market .extra-filters[open] .filter-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #campus-market .filter-fields .budget-section{grid-column:1/-1}
+  #campus-market .filter-fields .field:has(input[type=date]){grid-column:1/-1}
+  #campus-market .filter-fields .field input[type=date]{width:100%;max-width:none}
+  #campus-market .extra-filters summary{min-height:36px}
+}
+@media(max-width:364px){
+  #campus-market .mast{gap:4px;padding-inline:8px}
+  #campus-market .mast .wordmark{font-size:16px;gap:2px}
+  #campus-market .mast .wordmark img{width:22px}
+  #campus-market .mast .white-button{padding-inline:8px;font-size:13px}
+  #campus-market .mast .account-nav{max-width:68px;padding-inline:4px}
+  #campus-market .mast .wordmark+.account-nav{max-width:none}
+  #campus-market .hero-grid .hero:only-child .title-art{width:80%}
+}
+
+#campus-market .student-check[data-concern=true]{border-color:#ac6a21;background:#fff4dc;color:#664123}
+#campus-market .student-check p{margin:3px 0 0}
+#campus-market .filter-fields .region-chip{border:1px solid #bfcfd9;border-radius:var(--radius-control);width:100%;min-height:36px}
+#campus-market .filter-fields .region-chip[aria-pressed=true]{background:#c9dbe5}
+#campus-market .filter-fields .price-filter:focus-within{outline:none;box-shadow:none}

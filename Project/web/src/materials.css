@@ -1,0 +1,103 @@
+:root {
+  --segment-track: #e8eef1;
+  --segment-edge: #d4dfe5;
+  --segment-fill: #c9dbe5;
+  --inset-edge: inset 1px 2px 4px #28495e17, inset -1px -1px 2px #ffffffb3;
+  --inset-active: inset 1px 2px 4px #3c5b7026, inset -1px -1px 2px #ffffffa3;
+  --ambient-shadow: 0 2px 4px -3px #233d521c, 0 12px 24px -19px #233d5257;
+  --glass-edge: inset 0 1px 0 #ffffffd9, inset 1px 0 0 #ffffff85, inset -1px -1px 0 #879dad33;
+  --glass-sheen: linear-gradient(125deg, #ffffffae, #ffffff14 35%, #dbe6ed26 70%, #ffffff73);
+}
+
+.segment-bar {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--segment-edge);
+  border-radius: var(--radius-card);
+  background: var(--segment-track);
+  box-shadow: var(--inset-edge);
+}
+.segment-bar > button {
+  min-height: 28px;
+  margin: 0;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.segment-bar > button[aria-pressed="true"] {
+  background: var(--segment-fill);
+  box-shadow: var(--inset-active);
+  font-weight: 600;
+}
+.segment-bar > button:focus-visible { outline: 2px solid var(--muted); outline-offset: 1px; }
+@media (hover:hover) {
+  .segment-bar > button[aria-pressed="false"]:hover { background: #f5f8fa; }
+}
+.wish-filters { margin-block: 0 16px; }
+.personal-wanted { margin-top: 12px; }
+.auth-switch { display: flex; width: 100%; }
+.auth-switch button { flex: 1; }
+.catalog-nav { min-height: 46px; }
+.region-options > .segment-bar { max-width: 100%; }
+.region-options .segment-bar button { padding-inline: clamp(7px, 1.1vw, 17px); }
+
+.site-header, .dialog, .header-menu .menu-content, .extra-filters[open] .filter-fields {
+  background-color: #f5f8faf2;
+  background-image: var(--glass-sheen);
+  box-shadow: var(--glass-edge), var(--ambient-shadow);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .site-header, .header-menu .menu-content, .dialog, .extra-filters[open] .filter-fields {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+.handover-sheet, .market-intro, .order-terms {
+  background-image: var(--glass-sheen);
+  box-shadow: var(--glass-edge), var(--ambient-shadow);
+}
+.panel, .product-card, .publish-fields, .wanted-panel, .case-panel, .incident-panel,
+.move-section, .publish-photos, .support-queue > .transaction, .message-pane {
+  box-shadow: var(--ambient-shadow);
+}
+.primary:not(:disabled), .secondary:not(:disabled), .notification-button {
+  box-shadow: inset 0 1px 0 #fff, 0 2px 4px -2px #2e495638;
+}
+.primary:not(:disabled):active, .secondary:not(:disabled):active { box-shadow: var(--inset-active); }
+.header-search, .deal-compose > input, .field :is(input, textarea, select):not([type=checkbox]):not([type=radio]),
+.login-form .field input, .publish-photos .no-photos { box-shadow: var(--inset-edge); }
+@media (min-width: 820px) {
+  .incident-comparison, .trade-columns { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .catalog-nav { min-height: 0; }
+  .market-sidebar > .segment-bar, .market-sidebar > .city-filter { grid-column: 1 / -1; }
+}
+@media (pointer: coarse) {
+  .segment-bar > button { min-height: 40px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header, .header-menu .menu-content, .dialog, .extra-filters[open] .filter-fields {
+    background-color: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.media-verification, .media-conversation { margin-block: .7rem; padding: .6rem .8rem; border-left: 3px solid #a1bbb4; background: #f6f9f8; font-size: .88rem; }
+.media-verification p, .retake-record p { margin-block: .35rem; }
+.media-verification .hash { overflow-wrap: anywhere; }
+.media-verification video, .media-conversation video, .media-conversation img { display: block; max-width: 100%; max-height: 18rem; object-fit: contain; }
+.media-verification summary, .media-conversation summary { cursor: pointer; }
+.retake-record { padding-block: .5rem; border-bottom: 1px solid #c9d7d6; }

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#f5f5ee" />
+  <title>校园集市 · 实物试用</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      color: #153e35;
+      background: #f5f5ee;
+      max-width: 570px;
+      padding: 24px 16px 60px;
+      font: 16px/1.55 system-ui;
+    }
+    nav,
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    nav {
+      font-size: 14px;
+      font-weight: 650;
+      margin: 0 4px 16px;
+    }
+    section,
+    details {
+      background: white;
+      border: 1px solid #e1e6df;
+      border-radius: 22px;
+      padding: 20px;
+      margin: 12px 0;
+    }
+    h1,
+    h2 {
+      font-size: 24px;
+      line-height: 1.4;
+      margin: 0;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    p,
+    ol {
+      margin: 10px 0;
+      color: #4b645f;
+    }
+    ol {
+      padding-left: 20px;
+    }
+    a {
+      color: #116450;
+    }
+    button,
+    input,
+    textarea,
+    select,
+    .btn {
+      border-radius: 12px;
+      border: 1px solid #c9d7d1;
+      display: block;
+      font: inherit;
+      color: inherit;
+      background: white;
+      width: 100%;
+      padding: 11px 13px;
+      margin: 8px 0;
+    }
+    button,
+    .btn {
+      text-align: center;
+      text-decoration: none;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .primary {
+      background: #136856;
+      color: white;
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.52;
+      cursor: default;
+    }
+    .muted,
+    small {
+      font-size: 14px;
+      color: #57716a;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 10px;
+      margin: 0 0 9px;
+      background: white;
+      border: 1px solid #e1e6df;
+      border-radius: 16px;
+    }
+    .row span {
+      min-width: 0;
+      word-break: break-word;
+    }
+    .row small {
+      display: block;
+    }
+    .row b {
+      margin-left: auto;
+      padding: 0 4px;
+      font-size: 14px;
+      white-space: nowrap;
+      color: #116450;
+    }
+    img {
+      height: 72px;
+      width: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    #preview {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      margin-top: 10px;
+    }
+    dialog {
+      border: none;
+      padding: 18px 20px;
+      border-radius: 20px;
+      width: min(94vw, 480px);
+      color: inherit;
+      max-height: 92vh;
+      max-height: 92dvh;
+    }
+    dialog::backdrop {
+      background: #031e1e80;
+    }
+    #gallery {
+      display: flex;
+      overflow: auto;
+      gap: 8px;
+    }
+    #gallery img {
+      width: min(75vw, 360px);
+      height: 185px;
+      background: #f5f5ee;
+      object-fit: contain;
+    }
+    #status,
+    #warning {
+      color: #a43c1a;
+    }
+    progress {
+      width: 100%;
+      accent-color: #136856;
+      height: 10px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+    }
+    textarea {
+      resize: vertical;
+    }
+    #close {
+      width: auto;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #dc9438;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <nav>校园集市　/　实物试用<a href="#market">试用集市 ↗</a></nav>
+  <section>
+    <div class="line"><h1>拍一件身边的物品</h1></div>
+    <p>先选一件物品，看看生成的名称和简介是否合适。这里的草稿不会发布到集市。</p>
+    <div class="line">
+      <button id="camera">拍一张</button><button id="album">从相册选</button>
+    </div>
+    <input
+      hidden
+      type="file"
+      id="take"
+      accept="image/jpeg"
+      capture="environment"
+    />
+    <input hidden type="file" id="pick" accept="image/*" multiple />
+    <div id="options" hidden>
+      <div id="preview"></div>
+      <select id="group" aria-label="多张照片如何分组">
+        <option value="many">每张是不同物品</option>
+        <option value="one">同一件物品的不同角度</option>
+      </select>
+      <button class="primary" id="generate">生成简介</button
+      ><button id="clear">重新选</button>
+    </div>
+    <div class="muted">
+      请只选自己的物品照，避开人脸、证件和地址。照片去掉定位信息后，会传到与这部手机配对的电脑。
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <div style="padding: 9px 6px">
+    <div class="line">
+      <h2>我的核对</h2>
+      <span id="count"></span>
+    </div>
+    <progress id="progress" max="20" value="0"></progress>
+  </div>
+  <div id="items"></div>
+  <details id="market">
+    <summary>试试发布闲置和借用物品</summary>
+    <ol>
+      <li>点「登录逛逛」，选 stuD，点「确认登录」。</li>
+      <li>
+        打开发布闲置，传一张普通物品照，试选地区和品类。可以直接退出，无需发布。
+      </li>
+      <li>
+        在「借／租」里找到阅读灯，申请一个未来时段。再到「我的交易」打开这笔申请，刷新后看看记录是否还在。
+      </li>
+    </ol>
+    <a class="btn primary" href="/" target="_blank" rel="noopener"
+      >打开测试集市 ↗</a
+    >
+    <small>集市会在新标签页打开。关掉这个新标签页就能回到这里。</small>
+  </details>
+  <dialog id="editor">
+    <div class="line">
+      <h2 id="heading"></h2>
+      <button id="close">关闭</button>
+    </div>
+    <div id="gallery"></div>
+    <p class="muted" id="hint"></p>
+    <form id="review">
+      <label>物品名称<input id="itemTitle" maxlength="40" required /></label>
+      <label
+        >简介<textarea id="desc" rows="3" maxlength="150"></textarea>
+      </label>
+      <label
+        >哪里写错或漏了？<textarea
+          id="changes"
+          rows="2"
+          maxlength="150"
+          placeholder="原稿准确就留空"
+        ></textarea>
+      </label>
+      <label
+        >拍摄设备<input id="device" required maxlength="48" value="iPhone"
+      /></label>
+      <p id="warning" role="alert"></p>
+      <p class="muted">确认这件实物和前面的不同，名称和简介都已核对。</p>
+      <button id="save" class="primary">核对好了，保存</button>
+    </form>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let selected = [],
+      urls = [],
+      current = null,
+      busy = false,
+      records = [],
+      refreshing = false;
+    async function api(path = "", init) {
+      const resp = await fetch("/study/items" + path, init);
+      if (resp.status === 403) throw Error("配对失效，请重新扫码。");
+      const result = await resp.json();
+      if (!resp.ok)
+        throw Error(
+          typeof result.detail === "string"
+            ? result.detail
+            : "请检查填写的内容。",
+        );
+      return result;
+    }
+    function draw() {
+      $("items").replaceChildren();
+      const confirmed = records.filter((r) => r.review).length;
+      $("count").textContent = "已核对 " + confirmed + " / 20 件";
+      $("progress").value = confirmed;
+      if (!records.length)
+        $("items").textContent = "这里会显示草稿，可以分批完成。";
+      for (const item of [...records].sort(
+        (a, b) => Number(!!a.review) - Number(!!b.review),
+      )) {
+        const row = document.createElement("button");
+        row.className = "row";
+        const img = new Image();
+        img.src = "/study/photo/" + item.id + "/0";
+        img.alt = "";
+        const span = document.createElement("span");
+        span.textContent =
+          item.review?.title ||
+          item.draft?.title ||
+          (item.error ? "未能生成，可手填" : "生成中…");
+        const small = document.createElement("small");
+        small.textContent =
+          "第 " +
+          item.id +
+          " 件 · " +
+          item.files.length +
+          " 张" +
+          (item.seconds != null ? " · " + item.seconds + " 秒" : "");
+        span.append(small);
+        const action = document.createElement("b");
+        action.textContent = item.review
+          ? "已核对 ✓"
+          : item.ended
+            ? "核对 ›"
+            : "";
+        row.append(img, span, action);
+        row.disabled = !item.ended;
+        row.onclick = () => edit(item);
+        $("items").append(row);
+      }
+    }
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const list = await api();
+        if (JSON.stringify(list) !== JSON.stringify(records) || !list.length) {
+          records = list;
+          draw();
+        }
+      } catch (e) {
+        $("status").textContent = e.message;
+      } finally {
+        refreshing = false;
+      }
+    }
+    function choose(list) {
+      urls.forEach((x) => URL.revokeObjectURL(x));
+      selected = Array.from(list);
+      urls = selected.map((f) => URL.createObjectURL(f));
+      $("preview").replaceChildren(
+        ...urls.map((x) => {
+          const i = new Image();
+          i.src = x;
+          return i;
+        }),
+      );
+      $("options").hidden = !selected.length;
+      $("group").hidden = selected.length < 2;
+      $("group").value = "many";
+      $("generate").textContent =
+        selected.length > 1 ? "生成这批简介" : "生成这件的简介";
+    }
+    for (const [button, input] of [
+      ["camera", "take"],
+      ["album", "pick"],
+    ]) {
+      $(button).onclick = () => $(input).click();
+      $(input).onchange = (e) => {
+        if (e.target.files.length) {
+          choose(e.target.files);
+          $("status").textContent = "";
+        }
+        e.target.value = "";
+      };
+    }
+    $("clear").onclick = () => choose([]);
+    async function jpeg(f) {
+      const url = URL.createObjectURL(f),
+        img = new Image();
+      try {
+        img.src = url;
+        await img.decode();
+        const c = document.createElement("canvas"),
+          scale = Math.min(
+            1,
+            1600 / Math.max(img.naturalWidth, img.naturalHeight),
+          );
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        const g = c.getContext("2d");
+        g.fillStyle = "white";
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        const b = await new Promise((resolve) =>
+          c.toBlob(resolve, "image/jpeg", 0.92),
+        );
+        c.width = 1;
+        if (!b) throw Error();
+        return b;
+      } catch {
+        throw Error("这张照片读不出来，试试换一张 JPG。");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    $("generate").onclick = async () => {
+      if (busy) return;
+      busy = true;
+      const groups =
+        $("group").value === "one" ? [selected] : selected.map((f) => [f]);
+      const ctrls = ["generate", "clear", "camera", "album", "group"];
+      ctrls.forEach((k) => ($(k).disabled = true));
+      let sent = 0;
+      try {
+        if (
+          groups.length + records.length > 20 ||
+          groups.some((g) => g.length > 4)
+        )
+          throw Error("总共收 20 件，每件最多 4 张不同角度。");
+        for (const group of groups) {
+          $("status").textContent =
+            "正在传第 " +
+            (sent + 1) +
+            " / " +
+            groups.length +
+            " 件，请保持页面打开。";
+          const body = new FormData();
+          for (const f of group)
+            body.append("photo", await jpeg(f), "photo.jpg");
+          await api("", {
+            method: "POST",
+            headers: { "X-Study": "draft" },
+            body,
+          });
+          sent++;
+          await refresh();
+        }
+        choose([]);
+        $("status").textContent =
+          "已收到 " + sent + " 件，等下方出现「核对」再点开。";
+      } catch (e) {
+        if (sent) choose(groups.slice(sent).flat());
+        $("status").textContent =
+          (sent ? "已收 " + sent + " 件。" : "") + e.message;
+      } finally {
+        ctrls.forEach((k) => ($(k).disabled = false));
+        busy = false;
+        await refresh();
+      }
+    };
+    function edit(item) {
+      current = item;
+      $("heading").textContent = "核对第 " + item.id + " 件";
+      $("warning").textContent = "";
+      $("gallery").replaceChildren(
+        ...item.files.map((_, i) => {
+          const img = new Image();
+          img.src = "/study/photo/" + item.id + "/" + i;
+          img.alt = "第 " + (i + 1) + " 张";
+          return img;
+        }),
+      );
+      $("hint").textContent = item.error
+        ? "生成失败已记录。可手填，备注写明是否继续使用。"
+        : "对照实物看一眼。有误可直接改，原稿会保留。";
+      const draft = item.review || item.draft || {};
+      $("itemTitle").value = draft.title || "";
+      $("desc").value = draft.description || "";
+      $("changes").value = draft.changes || "";
+      $("device").value = draft.device || "iPhone";
+      $("editor").showModal();
+      $("editor").scrollTop = 0;
+    }
+    $("close").onclick = () => $("editor").close();
+    $("review").onsubmit = async (e) => {
+      e.preventDefault();
+      $("save").disabled = true;
+      try {
+        await api("/" + current.id, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: $("itemTitle").value.trim(),
+            description: $("desc").value.trim(),
+            changes: $("changes").value.trim(),
+            device: $("device").value.trim(),
+            confirmed: true,
+          }),
+        });
+        $("editor").close();
+        $("status").textContent = "已保存第 " + current.id + " 件。";
+        await refresh();
+      } catch (e) {
+        $("warning").textContent = e.message;
+      } finally {
+        $("save").disabled = false;
+      }
+    };
+    document.querySelector("nav a").onclick = () => ($("market").open = true);
+    refresh();
+    setInterval(() => {
+      if (!document.hidden && (records.some((r) => !r.ended) || !records.length)) refresh();
+    }, 2200);
+    window.addEventListener("focus", refresh);
+  </script>
+</html>

@@ -1,2 +1,0 @@
-PASS real HTTP image upload and local Qwen draft generation
-PASS launcher stops HTTP and C child processes

@@ -1,0 +1,81 @@
+/* The curve starts before a circular arc of the same apparent size. */
+:root {
+  --radius-mark: 2px;
+  --radius-small: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+}
+
+@supports (corner-shape: superellipse(1.5)) {
+  :root {
+    --radius-mark: 3px;
+    --radius-small: 9px;
+    --radius-control: 15px;
+    --radius-card: 21px;
+    --radius-panel: 27px;
+  }
+
+  /* Includes portal dialogs, lightbox thumbnails and notification toasts. */
+  *, *::before, *::after {
+    corner-shape: superellipse(1.5);
+  }
+
+  /* Keep circular indicators and lenses round. */
+  .badge, .red-dot, .has-pending::after, .photo-zoom, .optic, .optic::after,
+  .dialog:has(.login-form) .icon-button, [data-sonner-toast] [data-close-button],
+  input[type="radio"] {
+    corner-shape: round;
+  }
+}
+
+/* Older WebKit: stretch only the straight sections between paired Bézier curves.
+   Nine-slice borders leave focus rings, shadows and popup content unclipped. */
+@supports not (corner-shape: superellipse(1.5)) {
+  :root {
+    --edge-panel: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><path d='M.5 27c0 -11 0 -16.5 5 -21.5S16 .5 27 .5h2c11 0 16.5 0 21.5 5S55.5 16 55.5 27v2c0 11 0 16.5 -5 21.5S40 55.5 29 55.5h-2c-11 0 -16.5 0 -21.5 -5S.5 40 .5 29Z' fill='none' stroke='%23c8d6de'/></svg>") 27 / 27px;
+    --edge-card: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><path d='M.5 21c0 -8 0 -12.5 4 -16.5S13 .5 21 .5h2c8 0 12.5 0 16.5 4S43.5 13 43.5 21v2c0 8 0 12.5 -4 16.5S31 43.5 23 43.5h-2c-8 0 -12.5 0 -16.5 -4S.5 31 .5 23Z' fill='none' stroke='%23c8d6de'/></svg>") 21 / 21px;
+    --edge-mint: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><path d='M.5 21c0 -8 0 -12.5 4 -16.5S13 .5 21 .5h2c8 0 12.5 0 16.5 4S43.5 13 43.5 21v2c0 8 0 12.5 -4 16.5S31 43.5 23 43.5h-2c-8 0 -12.5 0 -16.5 -4S.5 31 .5 23Z' fill='none' stroke='%23bedfcf'/></svg>") 21 / 21px;
+    --edge-field: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M.5 15c0 -6 0 -8.5 3 -11.5S9 .5 15 .5h2c6 0 8.5 0 11.5 3S31.5 9 31.5 15v2c0 6 0 8.5 -3 11.5S23 31.5 17 31.5h-2c-6 0 -8.5 0 -11.5 -3S.5 23 .5 17Z' fill='none' stroke='%23bfcfd9'/></svg>") 15 / 15px;
+    --edge-action: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M.5 15c0 -6 0 -8.5 3 -11.5S9 .5 15 .5h2c6 0 8.5 0 11.5 3S31.5 9 31.5 15v2c0 6 0 8.5 -3 11.5S23 31.5 17 31.5h-2c-6 0 -8.5 0 -11.5 -3S.5 23 .5 17Z' fill='none' stroke='%239eb2c0'/></svg>") 15 / 15px;
+    --edge-hover: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M.5 15c0 -6 0 -8.5 3 -11.5S9 .5 15 .5h2c6 0 8.5 0 11.5 3S31.5 9 31.5 15v2c0 6 0 8.5 -3 11.5S23 31.5 17 31.5h-2c-6 0 -8.5 0 -11.5 -3S.5 23 .5 17Z' fill='none' stroke='%2388b6ae'/></svg>") 15 / 15px;
+  }
+
+  #campus-market :is(.campus-site, .account-paper, .hero, .dialog, dialog, .message-pane, .deal-messages p) {
+    border-image: var(--edge-panel);
+  }
+  #campus-market :is(.good, .pane, .subhero, .region, .segment-bar, .search-empty,
+    .publish-photos, .publish-fields, .product-card, .filter-fields, .menu-content, .bubble,
+    .transaction-list:has(.exchange-row), .move-notice,
+    .move-section, .move-pickup, .move-detail, .case-panel, .incident-panel,
+    .incident-detail, .wanted-panel, .order-terms, .personal-wish-list) {
+    border-image: var(--edge-card);
+  }
+  #campus-market :is(.welcome, .bubble.mine, .wish-prompts) {
+    border-image: var(--edge-mint);
+  }
+  #campus-market :is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]),
+    select, textarea, .panel:not(.personal-wish-list, .transaction-list), .photo-tile,
+    .money-input, .price-filter, .search-wish, .account-paper .white-button) {
+    border-image: var(--edge-field);
+  }
+  #campus-market :is(.white-button, .white-link, .primary, .secondary):not(.subhero, .account-paper *) {
+    border-image: var(--edge-action);
+  }
+  #campus-market :is(.white-button, .primary, .secondary):not(:disabled):hover {
+    border-image: var(--edge-hover);
+  }
+
+  /* Only mask flat artwork and fills. Never mask a focus outline or popup. */
+  @supports (-webkit-mask-box-image: none) {
+    #campus-market :is(.detail-images img, .detail-photos img, .move-photos img,
+      .rental-photo, .full-photo, .lightbox-photo, .sheet-photo, .product-visual, .sub-icon,
+      .page-head, .state, .notice, .paper, .sheet-confirmations div, .dismiss,
+      .sample-code, .region button, .segment-bar > button, .visibility label):not(:focus-within) {
+      border-radius: 0;
+      -webkit-mask-box-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M0 15C0 9 0 6 3 3S9 0 15 0H17C23 0 26 0 29 3S32 9 32 15V17C32 23 32 26 29 29S23 32 17 32H15C9 32 6 32 3 29S0 23 0 17Z'/></svg>") 15 fill / var(--corner-cut, 15px);
+    }
+    #campus-market :is(.state, .sample-code, .dismiss, .move-photos img, .detail-photos img) { --corner-cut: 9px; }
+    #campus-market :is(.page-head, .rental-photo, .sheet-photo, .product-visual) { --corner-cut: 21px; }
+  }
+}

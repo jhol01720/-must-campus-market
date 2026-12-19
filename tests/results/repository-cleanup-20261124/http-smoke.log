@@ -1,8 +1,0 @@
-PASS HTTP homepage and production JS/CSS assets
-PASS seller and buyer login through real HTTP
-PASS inquiry, chat, repricing clears consent, stale agreement rejected, two-party reservation
-PASS only buyer completes handoff
-PASS cancel handoff and seller relists same item ID
-PASS launcher stops HTTP and C child processes
-PASS restart restores completed and cancelled transactions
-PASS launcher stops HTTP and C child processes
