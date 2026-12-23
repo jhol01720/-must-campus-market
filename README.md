@@ -2,6 +2,8 @@
 
 A campus marketplace with a C server, a native TCP client, an optional UDP listener and a browser interface.
 
+[Watch the final demo](docs/final-demo.mp4) (4 min 16 sec, MP4)
+
 ## Run the market
 
 Download the ZIP from **Code**, extract the entire folder and open [Start Here.html](Start%20Here.html) locally. The first launch needs internet access. Use `macOS.command` on macOS, `Linux.sh` on Linux or `Windows.bat` on Windows 11 x64. On Windows, the launcher uses WSL 2 and Ubuntu 24.04.
